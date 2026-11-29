@@ -149,8 +149,6 @@
     '#arc-pildora{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147480000;background:#0f2a57;color:#fff;border-radius:30px;padding:7px 14px 7px 7px;display:flex;align-items:center;gap:10px;font:600 12.5px Archivo,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100vw - 28px)}' +
     '#arc-pildora .eco-lg{width:30px!important;height:30px!important}#arc-pildora .ok{width:30px;height:30px;border-radius:50%;background:#2f9e44;display:flex;align-items:center;justify-content:center;font-weight:900}' +
     '#arc-pildora span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.arc-t .ic::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#2f9e44 calc(var(--pc,0) * 1%),#e8edf3 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));transition:background .2s;pointer-events:none}' +
-    '.arc-t.listo .ic::before,.arc-t.error .ic::before{display:none}' +
     '@media (prefers-reduced-motion:reduce){.arc-t .bar.ind i{animation:none;width:100%}}';
   function css() { if (document.getElementById('arc-css')) return; var st = document.createElement('style'); st.id = 'arc-css'; st.textContent = CSS; document.head.appendChild(st); }
   function e_(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -207,7 +205,7 @@
       T.texto = (sp[i] && sp[i].textContent) || ''; T.pc = i === 1 ? (T.pc || 0) : null;
     };
     T.avance = function (pc) {
-      T.pc = pc; q('.bar').classList.remove('ind'); q('.bar i').style.width = pc + '%'; q('.ic').style.setProperty('--pc', pc);
+      T.pc = pc; q('.bar').classList.remove('ind'); q('.bar i').style.width = pc + '%';
       var sp = el.querySelectorAll('.ps span'); if (sp[1]) sp[1].textContent = (pasos[1] || 'Subiendo') + ' ' + pc + ' %';
     };
     T.detalle = function (t) { q('.tx small').textContent = t || ''; };
