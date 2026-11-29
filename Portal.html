@@ -706,7 +706,7 @@ function espera(t){
    si los datos tardan más, las flechas siguen girando hasta que lleguen. */
 var ENTRADA_MIN=3600, ENTRADA_T=0;
 function entrada(){
-  if(window.ECOCARGA&&ECOCARGA.cortina){ ENTRADA_T=Date.now(); ECOCARGA.cortina({modulo:'Mi portal',mensaje:'Preparando su portal…',claro:true}); if(instalada()) despierta(); }
+  if(window.ECOCARGA&&ECOCARGA.cortina){ ENTRADA_T=Date.now(); ECOCARGA.cortina({modulo:'Mi portal',mensaje:'Trayendo su información…',claro:true}); if(instalada()) despierta(); }
   else espera('Trayendo su información…');
 }
 /* 3.18.3 · en la app instalada el teléfono muestra primero el emblema quieto (eso no se puede animar).
