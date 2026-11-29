@@ -91,7 +91,7 @@
   }
 
   /* ── la cortina ── */
-  var C = null, t0 = 0, tGira = null, tMax = null, cerrando = false;
+  var C = null, t0 = 0, tGira = null, tMax = null, tLargo = null, cerrando = false;
   function cortina(op) {
     op = op || {};
     var mod = op.modulo || MOD;
@@ -107,7 +107,9 @@
       '<div class="ms">' + esc(op.mensaje || 'Trayendo los datos…') + '</div><div class="ln"><i></i></div>';
     (document.body || document.documentElement).appendChild(C);
     t0 = Date.now();
-    clearTimeout(tGira); clearTimeout(tMax);
+    clearTimeout(tGira); clearTimeout(tMax); clearTimeout(tLargo);
+    /* api 3.121f · si pasa de 4 s, el mensaje agradece la espera */
+    tLargo = setTimeout(function () { mensaje('Sigue cargando, gracias por esperar'); }, 4000);
     /* armado el emblema, las flechas siguen girando mientras se espera */
     tGira = setTimeout(function () { var l = C && C.querySelector('.eco-lg'); if (l && !QUIETO) { l.classList.remove('arma'); l.classList.add('gira'); } }, 1750);
     /* nunca se queda pegada: a los 25 s se levanta igual */
@@ -116,7 +118,7 @@
   function mensaje(t) { var m = C && C.querySelector('.ms'); if (m) m.textContent = t; }
   function listo(yaMismo) {
     if (!C || !C.parentNode || cerrando) return;
-    cerrando = true; clearTimeout(tMax);
+    cerrando = true; clearTimeout(tMax); clearTimeout(tLargo);
     var c = C, pasado = Date.now() - t0;
     var quitar = function (rapida) {
       clearTimeout(tGira);
