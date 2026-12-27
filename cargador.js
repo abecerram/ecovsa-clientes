@@ -32,13 +32,17 @@
   /* ── estilos: una sola vez ── */
   var css =
     '.eco-lg{position:relative;flex:none;border-radius:50%;background:#fff}' +
-    '.eco-lg .p{position:absolute;left:8%;right:8%;top:15%;bottom:15%}' +
-    '.eco-lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none;transform-origin:49.375% 48.98%}' +
-    '.eco-lg .fl{position:absolute;inset:0;transform-origin:49.375% 48.98%}' +
+    /* 3.174 · las piezas no heredan nada de la página: en Cobros la clase «fa» de otra lista bajaba una flecha 18 px y el emblema se armaba aplastado */
+    'div.eco-lg :is(.p,.fl,img){all:unset}' +
+    'div.eco-lg .p{display:block;position:absolute;left:8%;right:8%;top:15%;bottom:15%}' +
+    'div.eco-lg .p img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none;transform-origin:49.375% 48.98%}' +
+    'div.eco-lg .fl{display:block;position:absolute;inset:0;transform-origin:49.375% 48.98%}' +
     '.eco-lg.arma .gl{animation:ecoGl .8s .05s cubic-bezier(.3,1.35,.5,1) both}' +
     '.eco-lg.arma .bi{animation:ecoBi .8s .45s cubic-bezier(.3,1.2,.5,1) both}' +
     '.eco-lg.arma .fa{animation:ecoFa 1s .7s cubic-bezier(.2,.9,.25,1.08) both}' +
     '.eco-lg.arma .fb{animation:ecoFb 1s .7s cubic-bezier(.2,.9,.25,1.08) both}' +
+    /* 3.174 · no empieza a armarse hasta tener las cuatro piezas */
+    '.eco-lg.arma.espera img{animation-play-state:paused}' +
     '.eco-lg.gira .fl{animation:ecoVuelta 1.5s linear infinite}' +
     '.eco-lg.vuelta .fl{animation:ecoVuelta .9s cubic-bezier(.25,.7,.25,1) 1}' +
     '@keyframes ecoGl{from{opacity:0;transform:scale(.15) rotate(-120deg)}to{opacity:1;transform:none}}' +
@@ -54,10 +58,11 @@
     '#eco-cortina.fuera{opacity:0;transform:scale(1.035);pointer-events:none}' +
     '#eco-cortina.rapida{transition:opacity .18s ease}' +
     '#eco-cortina .eco-lg{width:128px;height:128px;box-shadow:0 0 0 10px rgba(255,255,255,.07),0 14px 40px rgba(0,0,0,.35)}' +
+    '#eco-cortina>:is(.wm,.md,.ms,.ln),#eco-cortina>.ln i{all:unset}' +
     '#eco-cortina .wm{display:block;width:118px;height:auto;margin-top:22px;animation:ecoAp .5s 1.25s both;-webkit-user-drag:none}' +
-    '#eco-cortina .md{font-size:12.5px;letter-spacing:2.2px;text-transform:uppercase;color:#b9c6dd;margin-top:7px;font-weight:700;animation:ecoAp .5s 1.35s both}' +
-    '#eco-cortina .ms{font-size:13px;color:#dfe7f5;margin-top:18px;min-height:18px;animation:ecoAp .4s 1.6s both;text-align:center}' +
-    '#eco-cortina .ln{width:180px;max-width:60vw;height:3px;border-radius:3px;background:rgba(255,255,255,.14);margin-top:12px;overflow:hidden;animation:ecoAp .4s 1.6s both}' +
+    '#eco-cortina .md{display:block;font-size:12.5px;letter-spacing:2.2px;text-transform:uppercase;color:#b9c6dd;margin-top:7px;font-weight:700;animation:ecoAp .5s 1.35s both}' +
+    '#eco-cortina .ms{display:block;font-size:13px;color:#dfe7f5;margin-top:18px;min-height:18px;animation:ecoAp .4s 1.6s both;text-align:center}' +
+    '#eco-cortina .ln{display:block;width:180px;max-width:60vw;height:3px;border-radius:3px;background:rgba(255,255,255,.14);margin-top:12px;overflow:hidden;animation:ecoAp .4s 1.6s both}' +
     '#eco-cortina .ln i{display:block;height:100%;width:34%;background:#8fd46a;border-radius:3px;animation:ecoIda 1.3s ease-in-out infinite}' +
     '@keyframes ecoIda{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}' +
     '@media (max-width:600px){#eco-cortina .eco-lg{width:112px;height:112px}}' +
@@ -81,17 +86,27 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+  /* 3.174 · cuando llegan las cuatro piezas empieza a armarse; si alguna tarda más de 1.2 s, se arma igual */
+  function soltar(l) { l.classList.remove('espera'); if (C && C.contains(l)) armando(l); }
+  function pieza(e) {
+    var l = e.target && e.target.tagName === 'IMG' ? e.target.closest('.eco-lg.espera') : null;
+    if (l && Array.prototype.every.call(l.querySelectorAll('img'), function (i) { return i.complete; })) soltar(l);
+  }
+  document.addEventListener('load', pieza, true);
+  document.addEventListener('error', pieza, true);
+
   /* El emblema por piezas. arma: se arma al aparecer; gira: flechas girando. */
   function logo(px, op) {
     op = op || {};
-    var cls = 'eco-lg' + (op.arma && !QUIETO ? ' arma' : '') + (op.gira && !QUIETO ? ' gira' : '');
+    if (op.arma && !QUIETO) setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll('.eco-lg.espera'), soltar); }, 1200);
+    var cls = 'eco-lg' + (op.arma && !QUIETO ? ' arma espera' : '') + (op.gira && !QUIETO ? ' gira' : '');
     return '<div class="' + cls + '"' + (px ? ' style="width:' + px + 'px;height:' + px + 'px"' : '') + ' aria-hidden="true"><div class="p">' +
       '<img class="gl" src="' + BASE + 'entrada-globo.png" alt=""><img class="bi" src="' + BASE + 'entrada-bio.png" alt="">' +
       '<div class="fl"><img class="fa" src="' + BASE + 'entrada-flecha-a.png" alt=""><img class="fb" src="' + BASE + 'entrada-flecha-b.png" alt=""></div></div></div>';
   }
 
   /* ── la cortina ── */
-  var C = null, t0 = 0, tGira = null, tMax = null, cerrando = false;
+  var C = null, t0 = 0, tArma = 0, tGira = null, tMax = null, cerrando = false;
   function cortina(op) {
     op = op || {};
     var mod = op.modulo || MOD;
@@ -106,13 +121,17 @@
       (mod ? '<div class="md">' + esc(mod) + '</div>' : '') +
       '<div class="ms">' + esc(op.mensaje || 'Trayendo los datos…') + '</div><div class="ln"><i></i></div>';
     (document.body || document.documentElement).appendChild(C);
-    t0 = Date.now();
+    t0 = Date.now(); tArma = 0;
     clearTimeout(tGira); clearTimeout(tMax);
-    /* armado el emblema, las flechas siguen girando mientras se espera */
-    tGira = setTimeout(function () { var l = C && C.querySelector('.eco-lg'); if (l && !QUIETO) { l.classList.remove('arma'); l.classList.add('gira'); } }, 1750);
     /* nunca se queda pegada: a los 25 s se levanta igual */
     tMax = setTimeout(function () { listo(); }, 25000);
   }
+  /* armado el emblema, las flechas siguen girando mientras se espera */
+  function armando(l) {
+    tArma = Date.now(); clearTimeout(tGira);
+    tGira = setTimeout(function () { girar(l); }, 1750);
+  }
+  function girar(l) { l.classList.remove('arma'); l.classList.add('gira'); }
   function mensaje(t) { var m = C && C.querySelector('.ms'); if (m) m.textContent = t; }
   function listo(yaMismo) {
     if (!C || !C.parentNode || cerrando) return;
@@ -124,14 +143,15 @@
       c.classList.add('fuera');
       setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); if (C === c) { C = null; cerrando = false; } }, rapida ? 220 : 480);
     };
-    if (yaMismo || pasado < 450 || QUIETO) { quitar(true); return; }
-    /* si el emblema no terminó de armarse, se espera a que termine; luego una última vuelta y se levanta */
-    var falta = Math.max(0, 1600 - pasado);
+    if (yaMismo || pasado < 450 || QUIETO || !tArma) { quitar(true); return; }
+    /* si el emblema no terminó de armarse, se espera a que termine; las flechas siguen girando mientras la cortina se levanta
+       (3.174: antes volvían de golpe a su sitio y la última vuelta quedaba cortada) */
+    var falta = Math.max(0, 1750 - (Date.now() - tArma));
     setTimeout(function () {
       var l = c.querySelector('.eco-lg');
-      if (l) { l.classList.remove('arma', 'gira'); void l.offsetWidth; l.classList.add('vuelta'); }
+      if (l && !l.classList.contains('gira')) girar(l);
       var ln = c.querySelector('.ln i'); if (ln) { ln.style.animation = 'none'; ln.style.width = '100%'; ln.style.transition = 'width .3s'; }
-      setTimeout(function () { quitar(false); }, 380);
+      setTimeout(function () { quitar(false); }, 230);
     }, falta);
   }
 
