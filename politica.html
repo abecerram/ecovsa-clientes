@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7fb9ef">
+<meta name="robots" content="noindex">
+<title>Políticas del portal · ECOVSA</title>
+<link rel="icon" href="ecovsa-emblema.png">
+<script>window.PUENTE_CONFIG={sinCopia:/./,indicador:'oculto',enSupabase:/^api_/,escritura:/^$/};</script>
+<script src="puente.js"></script>
+<style>
+/* el texto lo publica ECOVSA desde el SOC; aquí solo se lee */
+@font-face{font-family:ArchivoV;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;font-family:ArchivoV,system-ui,sans-serif;color:#1d2939;background:#f7fafc linear-gradient(180deg,#7fb9ef 0,#cfe5fa 190px,#f7fafc 460px) no-repeat;line-height:1.62;font-size:16px;overflow-wrap:anywhere}
+.cab{max-width:780px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top,0px)) 18px 4px;text-align:center}
+.em{width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 10px 26px rgba(15,42,87,.16)}.em img{width:80%}
+h1{margin:0 0 6px;font-size:30px;line-height:1.18;font-weight:680;letter-spacing:-.022em;color:#0f2a57;text-wrap:balance}
+.cab p{margin:0;color:#2c466e;font-size:15px}
+nav{display:flex;gap:10px 20px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-size:15px}a{color:#0B5394;font-weight:600;text-underline-offset:3px}
+main{max-width:780px;margin:22px auto;background:#fff;border-radius:22px;padding:12px 34px 34px;box-shadow:0 1px 2px rgba(15,42,87,.05),0 14px 34px rgba(15,42,87,.08)}
+h2{font-size:19px;color:#0f2a57;margin:28px 0 6px;font-weight:680}h3{font-size:16px;color:#0f2a57;margin:20px 0 4px}p{margin:9px 0;white-space:pre-line}
+ul{list-style:none;margin:9px 0;padding:0}li{display:flex;gap:11px;margin:7px 0}li:not(.n):before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#0B5394;margin:10px 2px 0 4px}li>span{flex:none;font-weight:700;color:#0f2a57}
+.tb{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}td{border-top:1px solid #e6ebf2;padding:10px 14px 10px 0;vertical-align:top;white-space:pre-line;min-width:120px}
+.va{padding:44px 0;text-align:center;color:#44546e}button{border:0;border-radius:12px;background:#14306b;color:#fff;font:650 15px ArchivoV,sans-serif;padding:12px 20px;min-height:44px;cursor:pointer}
+footer{max-width:780px;margin:0 auto;padding:2px 18px 40px;text-align:center;color:#44546e;font-size:14px}
+@media(max-width:600px){main{border-radius:20px 20px 0 0;padding:8px 20px 28px}h1{font-size:25px}}
+@media print{nav,button{display:none}body{background:#fff}main{box-shadow:none;padding:0}}
+</style>
+</head>
+<body>
+<header class="cab"><div class="em"><img src="ecovsa-emblema.png" alt="ECOVSA"></div><h1 id="t">Políticas del portal</h1><p id="v">&nbsp;</p><nav id="n"></nav></header>
+<main id="m" aria-live="polite"><p class="va">Abriendo…</p></main>
+<footer>ECOVSA. Tel. 310-2268, WhatsApp 6264-1647, info@ecovsa.com</footer>
+<script>
+(function(){
+  var N={terminos:'Términos y condiciones',privacidad:'Política de privacidad'},d=(location.search.match(/[?&]d=([a-z]+)/)||[])[1],$=function(i){return document.getElementById(i);};
+  if(!Object.prototype.hasOwnProperty.call(N,d)) d='terminos';
+  var otro=d==='terminos'?'privacidad':'terminos',M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.title=N[d]+' · ECOVSA'; $('t').textContent=N[d];
+  $('n').innerHTML='<a href="Portal.html">Ir al portal</a><a href="politica.html?d='+otro+'">'+N[otro]+'</a>';
+  function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function run(R){return R.map(function(x){var t=e(x[0]).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,'<a href="mailto:$&">$&</a>');return x[1]?'<b>'+t+'</b>':t;}).join('');}
+  function html(B){var h='',li=0,c=function(){if(li){h+='</ul>';li=0;}};B.forEach(function(b){if(b.t==='li'){if(!li){h+='<ul>';li=1;}h+='<li'+(b.n?' class="n"><span>'+e(b.n)+'</span><div>':'><div>')+run(b.x)+'</div></li>';return;}c();var n=b.n?e(b.n)+' ':'',g=b.t==='h3'?'h3':'h2';
+    h+=b.t==='tb'?'<div class="tb"><table>'+b.x.map(function(f){return '<tr>'+f.map(function(q){return '<td>'+run(q)+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>':b.t==='p'?'<p>'+n+run(b.x)+'</p>':'<'+g+'>'+n+run(b.x)+'</'+g+'>';});c();return h;}
+  function no(t){$('m').innerHTML='<div class="va"><p>'+e(t)+'</p><button type="button">Volver a intentar</button></div>';$('m').querySelector('button').onclick=trae;}
+  function trae(){$('m').innerHTML='<p class="va">Abriendo…</p>';google.script.run.withSuccessHandler(function(r){
+    if(!r||!r.ok){no((r&&r.error)||'No se pudo abrir el documento.');return;}
+    if(!r.activo){$('v').innerHTML='&nbsp;';$('m').innerHTML='<p class="va">Este documento todavía no está publicado. Si lo necesita, escríbanos al WhatsApp 6264-1647.</p>';return;}
+    var f=String(r.desde).split('-');$('v').textContent='Versión '+r.version+', vigente desde el '+Number(f[2])+' de '+M[f[1]-1]+' de '+f[0];$('m').innerHTML=html(r.texto);
+  }).withFailureHandler(function(){no('No hay conexión en este momento.');}).api_ptlPoliticas(d);}
+  trae();
+})();
+</script>
+</body>
+</html>
