@@ -828,10 +828,10 @@ html.cielo .tyc-fondo{background:#0f2a5766}
 html.cielo .tyc-hoja{background:linear-gradient(180deg,#cfe5fa 0,#edf6fe 130px,#fff 260px);max-width:580px}
 html.cielo .tyc-hoja h2{font-size:26px;font-weight:660;letter-spacing:-.024em}
 html.cielo .tyc-chk+.tyc-chk{margin-top:10px}
-/* 3.195 · el rango de fechas con su botón */
+/* 3.196 · el rango de fechas con su botón */
 .z-filt>.z-b{align-self:end}
 @media (max-width:760px){.z-filt>.z-b{width:100%}.z-filt>.z-fs button{padding-inline:8px;flex:1 1 auto;text-align:center}}
-/* 3.195 · agregar ECOVSA al celular */
+/* 3.196 · agregar ECOVSA al celular */
 .hoja.z-ins2{background:linear-gradient(180deg,#cfe7fd 0,#e3f3ee 120px,#fff 250px);max-width:460px;padding:22px 22px calc(18px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;color:var(--ink);font-family:var(--letra)}
 .hoja.z-ins2 h2{font-size:25px;font-weight:660;letter-spacing:-.024em;line-height:1.15;margin:36px 0 6px;color:var(--az)}
 .hoja.z-ins2 p{margin:0;font-size:15px;line-height:1.45;color:var(--mu)}
