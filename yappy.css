@@ -1,0 +1,17 @@
+/* Portal · Pagar con Yappy (prefijo yp-) */
+.yp-ic{vertical-align:-4px;margin-right:7px}
+.yp-l{display:block;margin:0 0 5px;font-size:13px;font-weight:700;color:var(--marca)}
+.yp-to{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:14px 0 16px;padding-top:12px;border-top:1px solid #dfe5ee;color:#46556e;font-size:15px}.yp-to b{font-size:24px;color:var(--marca);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yp-n{display:flex;align-items:center;border:1px solid #cdd5e1;border-radius:10px;overflow:hidden;background:#fff}.yp-n span{padding:0 12px;color:#46556e;font-weight:600;font-size:16px;border-right:1px solid #dfe5ee}.yp-n input{border:0!important;font-size:18px!important;font-weight:600;letter-spacing:.02em;padding:12px!important;outline:0;border-radius:0!important;width:100%;min-width:0}.yp-n:focus-within{border-color:#0B5394;box-shadow:0 0 0 3px #e3f1ff}.yp-n.mal{border-color:#C0392B}
+.yp-nt{font-size:13.5px;color:#46556e;margin:8px 0 0;line-height:1.45}
+.yp-er{color:#a32c20;font-size:14px;font-weight:600;line-height:1.4;margin:12px 0 0}.yp-er:empty{display:none}
+.yp-b{margin:16px 0 0;min-height:50px;display:grid;justify-items:center;align-items:center}.yp-b.fuera{height:0;min-height:0;margin:0;overflow:hidden}
+.modal .yp-an{width:100%;justify-content:center;padding:14px;font-size:16px;border-radius:12px}.yp-se{display:block;margin:12px auto 0;background:none;border:0;color:#0B5394;font:inherit;font-weight:600;font-size:14.5px;text-decoration:underline;cursor:pointer;padding:6px}
+.fx-op.no{opacity:.65;cursor:default}
+.yp-c{text-align:center;padding:10px 4px 2px}.modal .yp-c h2{font-size:21px;margin:14px 0 6px}.yp-c p{margin:0 auto;max-width:36ch;color:#46556e;font-size:15.5px;line-height:1.45}
+.yp-r{position:relative;width:132px;height:132px;margin:6px auto 0}.yp-r svg{width:100%;height:100%;transform:rotate(-90deg)}.yp-r .an{transition:stroke-dashoffset 1s linear}.yp-r b{position:absolute;inset:0;display:grid;place-items:center;font-size:29px;font-weight:800;color:var(--marca);font-variant-numeric:tabular-nums}
+.yp-d{display:flex;justify-content:space-between;gap:12px;margin:18px 0 16px;padding:12px 14px;border-radius:12px;background:#f3f6fb;text-align:left;font-size:14.5px;color:#46556e}.yp-d b{color:var(--marca);font-variant-numeric:tabular-nums;white-space:nowrap}.yp-d+.yp-d{margin-top:-10px}
+.yp-ok{width:84px;height:84px;border-radius:50%;margin:8px auto 0;display:grid;place-items:center;background:#dcf3e2;color:#00792F}.yp-ok.no{background:#fff3d6;color:#8a5a00}
+.yp-ok path{stroke-dasharray:30;animation:ypd .42s ease both}@keyframes ypd{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.yp-ok path{animation:none}.yp-r .an{transition:none}}
+@media (max-width:759px){.fx-bot .btn{white-space:normal}}

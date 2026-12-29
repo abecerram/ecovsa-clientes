@@ -7,7 +7,7 @@
 <base target="_top">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0f2a57">
+<meta name="theme-color" content="#7fb9ef">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.ico">
@@ -19,7 +19,7 @@
      3.18: diseño v11 aprobado (insignia, pestañas en celular, hoja para instalar, certificado,
      «Mi depósito está lleno», vitrina de servicios, facturas por mes, estado del comprobante,
      «Necesito ayuda con mi pago»). -->
-<script>window.PUENTE_CONFIG={sinCopia:/./, indicador:'oculto', enSupabase:/^api_(?!optimizarRuta$)/, escritura:/^api_ptl(?!Inicio$|Invitacion$|Constancia$|Seguimiento$)|^api_pedir/};</script>
+<script>window.PUENTE_CONFIG={sinCopia:/./, indicador:'oculto', enSupabase:/^api_(?!optimizarRuta$)/, escritura:/^api_ptl(?!Yappy|Inicio$|Invitacion$|Constancia$|Seguimiento$|Politicas$)|^api_pedir/};</script>
 <script src="puente.js"></script>
 <script src="cargador.js" data-solo data-manual></script>
 <script src="archivos.js"></script>
@@ -481,6 +481,7 @@ body{min-width:320px}
 .r-next.p44-rec{border-left-color:#c99a48;background:#fffcf6}.r-next.p44-prog{border-left-color:#9db3d4}.r-next.p44-conf{border-left-color:var(--ok)}.p44-ex{color:#5b4a1f!important}
 </style>
 <link rel="stylesheet" href="facturas-hojas.css?v=3172">
+<link rel="stylesheet" href="portal-cielo.css?v=1">
 </head>
 <body>
 <div id="app"><div id="espera" style="position:fixed;inset:0;background:#0f2a57"></div></div>
@@ -654,7 +655,7 @@ function hojaIns(){
     '<ul class="ins-ben"><li><span class="bi">'+ic('cert',20)+'</span><span><b>Certificado y recibos al instante</b><small>Para mostrar al MINSA o a su auditor, en un toque.</small></span></li>'+
     '<li><span class="bi">'+ic('camion',20)+'</span><span><b>Su próxima visita a la vista</b><small>Sepa qué día pasamos por su local.</small></span></li>'+
     '<li><span class="bi">'+ic('basura',20)+'</span><span><b>¿Se llenó su depósito? Un toque</b><small>Le decimos al momento si va dentro de su plan.</small></span></li>'+
-    (pago?'<li><span class="bi">'+ic('pago',20)+'</span><span><b>Pague sin llamar</b><small>Vea su saldo y suba su comprobante desde ahí.</small></span></li>':'')+'</ul>'+
+    (pago?'<li><span class="bi">'+ic('pago',20)+'</span><span><b>Pague sin llamar</b><small>'+(S.yappy?'Vea su saldo y pague con Yappy.':'Vea su saldo y suba su comprobante desde ahí.')+'</small></span></li>':'')+'</ul>'+
     '<div id="hj-p"></div><button class="btn pri gr" style="width:100%" type="button" id="hj-b">'+ic('instalar',18)+'Agregar ECOVSA a mi celular</button>'+
     '<p class="ins-pie">Gratis · no ocupa espacio · entra con su RUC y contraseña</p>'+
     '<button class="btn" type="button" style="width:100%;margin-top:4px;border:0" id="hj-n">Ahora no</button></div>';
@@ -738,7 +739,7 @@ function cargar(){
   if(!SES){ entrar(); return; }
   if(!S) entrada();
   llamar('api_ptlInicio',SES).then(function(r){
-    if(!r||!r.ok){ finEntrada(!(r&&r.salir)); if(r&&r.salir&&VISTA){ vistaFin(r.error); return; } if(r&&r.salir){ SES=''; ls('ptl_ses',''); S=null; entrar(); setTimeout(function(){ var m=$('msg'); if(m) m.textContent=r.error||''; },60); return; } toast((r&&r.error)||'No se pudo'); return; }
+    if(!r||!r.ok){ finEntrada(!(r&&r.salir)); if(r&&r.salir&&VISTA){ vistaFin(r.error); return; } if(r&&r.salir){ SES=''; ls('ptl_ses',''); S=null; if(window.entrarConAviso) entrarConAviso(r.error||''); else entrar(); return; } toast((r&&r.error)||'No se pudo'); return; }
     var espHoja=ENTRADA_T?Math.max(0,ENTRADA_MIN-(Date.now()-ENTRADA_T))+1300:350;
     S=r; pintar(); finEntrada(false);
     if(tocaHoja()) setTimeout(hojaIns,espHoja);
@@ -781,14 +782,17 @@ document.addEventListener('click',function(e){ var b=e.target.closest('#app [dat
 function avisoCuenta(){
   var c=S.cuenta, n=nivel();
   var ayuda=S.ayuda?'':'<button class="btn sm" onclick="ayudaPago()">Necesito ayuda con mi pago</button>';
-  if(c.estado==='suspendida') return '<div class="aviso bad"><div class="tx"><b>Su servicio está en pausa.</b> '+(n==='sede'?'La corporación maneja el pago de la cuenta. ':'Para reactivarlo, regularice las facturas pendientes. ')+'Escríbanos al WhatsApp 6264-1647.'+(n!=='sede'?'<div class="acc"><button class="btn sm pri" onclick="comprobante()">Subir comprobante</button>'+ayuda+'</div>':'')+'</div></div>';
+  if(c.estado==='suspendida') return '<div class="aviso bad"><div class="tx"><b>Su servicio está en pausa.</b> '+(n==='sede'?'La corporación maneja el pago de la cuenta. ':'Para reactivarlo, regularice las facturas pendientes. ')+'Escríbanos al WhatsApp 6264-1647.'+(n!=='sede'?'<div class="acc">'+pagoBtn('sm')+ayuda+'</div>':'')+'</div></div>';
   if(c.estado==='atraso'&&n!=='sede'&&V!=='facturas') return '<div class="aviso warn"><div class="tx"><b>Tiene '+(c.vencidas.length||'')+' factura'+(c.vencidas.length===1?'':'s')+' vencida'+(c.vencidas.length===1?'':'s')+'</b>'+(c.vencidas.length?' ('+c.vencidas.map(function(v){ return 'N.º '+esc(nFac(v.factura))+' · '+B(v.saldo); }).join(', ')+')':'')+'. Los certificados de los periodos sin pagar se liberan al confirmar el pago.'+
-    '<div class="acc"><button class="btn sm pri" onclick="comprobante()">Subir comprobante</button>'+ayuda+'</div></div></div>';
+    '<div class="acc">'+pagoBtn('sm')+ayuda+'</div></div></div>';
   return '';
 }
 function legal(){ var e=S.empresa||{}; return esc(e.razonSocial||'')+' · '+esc(e.comercial||'ECOVSA')+' · RUC '+esc(e.ruc||'')+(e.dv?' DV '+esc(e.dv):'')+'<br>'+esc(e.direccion||'')+'<br>'+esc(e.resolucion||'')+'<br>Tel. 310-2268 · WhatsApp 6264-1647 · info@ecovsa.com'; }
 function titulo(t,s){ return '<h1>'+t+'</h1>'+(s?'<p class="bajada">'+s+'</p>':''); }
 function ir(v){ V=v; pintar(); window.scrollTo(0,0); }
+/* la última visita puede llegar como fecha o con su detalle (hora, kilos): aquí siempre la fecha */
+var CAND='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function uvF(s){ var u=s&&s.ultimaVisita; return u&&typeof u==='object'?u.fecha||'':u||''; }
 
 /* ── Inicio ── */
 function vInicio(){
@@ -884,7 +888,7 @@ function lleno(paso){
 /* ── otras vistas ── */
 function vSedes(){
   return titulo('Sus sedes',S.sedes.length+' sedes · frecuencia, última visita y lo recolectado')+'<div class="card tabla"><table><thead><tr><th>Sede</th><th>Frecuencia</th><th>Última visita</th><th class="n">Visitas del mes</th><th class="n">Kg en 90 días</th><th>Servicio</th></tr></thead><tbody>'+
-    S.sedes.map(function(s){ return '<tr><td><b>'+esc(s.nombre)+'</b><small>'+esc(s.direccion)+'</small></td><td>'+esc(s.frecuencia||'—')+'</td><td>'+(s.ultimaVisita?f(s.ultimaVisita):'—')+'</td><td class="n">'+s.visitasMes+'</td><td class="n">'+kg(s.kg90)+'</td><td>'+(s.estado==='activo'?'<span class="tag t-ok">Vigente</span>':s.estado==='apagado'?'<span class="tag t-warn">En pausa</span>':'<span class="tag t-gris">Fuera</span>')+(s.lleno&&s.lleno.abierta?' <span class="tag t-info">Aviso de lleno</span>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
+    S.sedes.map(function(s){ return '<tr><td><b>'+esc(s.nombre)+'</b><small>'+esc(s.direccion)+'</small></td><td>'+esc(s.frecuencia||'—')+'</td><td>'+(uvF(s)?f(uvF(s)):'—')+'</td><td class="n">'+s.visitasMes+'</td><td class="n">'+kg(s.kg90)+'</td><td>'+(s.estado==='activo'?'<span class="tag t-ok">Vigente</span>':s.estado==='apagado'?'<span class="tag t-warn">En pausa</span>':'<span class="tag t-gris">Fuera</span>')+(s.lleno&&s.lleno.abierta?' <span class="tag t-info">Aviso de lleno</span>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
 }
 function vRecibos(){
   var R=S.recibos;
@@ -899,7 +903,7 @@ function vCerts(){
   return titulo('Certificados','El certificado de servicio y los de tratamiento y disposición final por periodo')+
     '<div class="card" style="margin-bottom:14px"><h3>Certificado de servicio</h3>'+certServicio()+'</div>'+
     '<div class="card"><h3>Tratamiento y disposición final</h3>'+(C.length?C.map(function(c){ return '<div class="fila"><div class="tx"><b>'+esc(c.folio)+'</b><small>'+(nivel()==='corp'?esc(c.sede)+' · ':'')+'Del '+f(c.desde)+' al '+f(c.hasta)+' · '+kg(c.kg)+' kg</small></div>'+
-      (c.cerrado?'<span class="tag t-warn" title="Se libera al confirmar el pago del periodo">🔒 Se libera al pagar</span>':'<a class="btn sm" href="'+esc(doc(c.url))+'" target="_blank" rel="noopener">Descargar</a>')+'</div>'; }).join(''):'<p style="color:var(--gris);margin:0">Todavía no hay certificados emitidos. Se emiten por periodo.</p>')+'</div>'+
+      (c.cerrado?'<span class="tag t-warn" title="Se libera al confirmar el pago del periodo">'+CAND+' Se libera al pagar</span>':'<a class="btn sm" href="'+esc(doc(c.url))+'" target="_blank" rel="noopener">Descargar</a>')+'</div>'; }).join(''):'<p style="color:var(--gris);margin:0">Todavía no hay certificados emitidos. Se emiten por periodo.</p>')+'</div>'+
     cardInf(S.informes||[],nivel()!=='sede');   // api 3.56
 }
 
@@ -915,12 +919,12 @@ function vFacturas(){
   var cab;
   if(!atr){
     cab='<div class="card fx-cab"><div class="fx-sal"><span>Por pagar</span><b>'+B(saldo)+'</b><small>Su cuenta está al día</small></div>'+
-      '<div class="fx-msg">'+(pend.length?'<p>Pague antes del <b>'+f(pend[0].vencimiento)+'</b> y su certificado de '+mesDe(pend[0].fecha).split(' ')[0].toLowerCase()+' queda liberado al momento.</p><div class="fx-bot"><button class="btn pri" type="button" onclick="comprobante()">Subir comprobante</button></div><small>Nuestro equipo lo confirma y su cuenta queda al día.</small>':'<p>No tiene facturas pendientes. ¡Gracias!</p>')+'</div></div>';
+      '<div class="fx-msg">'+(pend.length?'<p>Pague antes del <b>'+f(pend[0].vencimiento)+'</b> y su certificado de '+mesDe(pend[0].fecha).split(' ')[0].toLowerCase()+' queda liberado al momento.</p><div class="fx-bot">'+pagoBtn('')+'</div><small>'+pagoNota()+'</small>':'<p>No tiene facturas pendientes. ¡Gracias!</p>')+'</div></div>';
   } else {
     var txt=venc.length===1?'Tiene la factura de <b>'+mesDe(venc[0].fecha).toLowerCase()+'</b> pendiente.':venc.length>1?'Tiene <b>'+venc.length+' facturas</b> pendientes.':'Tiene facturas pendientes.';
     cab='<div class="card fx-cab atr"><div class="fx-sal"><span>Saldo pendiente</span><b>'+B(saldo)+'</b><small>'+(venc.length?venc.length+' factura'+(venc.length>1?'s':'')+' vencida'+(venc.length>1?'s':''):'Cuenta en pausa')+'</small></div>'+
-      '<div class="fx-msg"><p>'+txt+' Si ya la pagó, súbanos el comprobante. Si se le ha complicado, cuéntenos y buscamos juntos la mejor forma.</p>'+
-      '<div class="fx-bot">'+(pend.length?'<button class="btn pri" type="button" onclick="comprobante()">Subir comprobante</button>':'')+(S.ayuda?'':'<button class="btn" type="button" onclick="ayudaPago()">Necesito ayuda con mi pago</button>')+'</div>'+ya+'<small>Nuestro equipo lo confirma y su cuenta queda al día.</small></div></div>';
+      '<div class="fx-msg"><p>'+txt+(S.yappy?' Puede pagar ahora desde su teléfono.':' Si ya la pagó, súbanos el comprobante.')+' Si se le ha complicado, cuéntenos y buscamos juntos la mejor forma.</p>'+
+      '<div class="fx-bot">'+(pend.length?pagoBtn(''):'')+(S.ayuda?'':'<button class="btn" type="button" onclick="ayudaPago()">Necesito ayuda con mi pago</button>')+'</div>'+ya+'<small>'+pagoNota()+'</small></div></div>';
   }
   var comp=(S.comprobantes||[]).length?'<div class="card cp-l" style="margin-bottom:18px"><h3>Sus comprobantes</h3>'+S.comprobantes.map(function(c){ var e=EST_CP[c.estado]||EST_CP.recibido;
       var fs=String(c.facturas||'').split(/[,;\s]+/).filter(Boolean).map(function(n){ return 'N.º '+esc(nFac(n)); }).join(', ');
@@ -936,6 +940,15 @@ function vFacturas(){
   }).join('')+'</tbody></table></div>';
   return titulo('Facturas y pagos','Sus facturas, lo pagado y lo pendiente')+cab+comp+'<h3 class="fx-tit">Sus facturas</h3>'+tarj+tabla;
 }
+/* Yappy: si está encendido para esta cuenta, el botón principal es pagar; el comprobante queda para ACH y depósitos */
+/* cada forma de pago tiene su interruptor en el servidor (S.pagos): Yappy, tarjeta y efectivo salen solo si están encendidas para esta cuenta */
+function pagoBtn(c){
+  var y=S.yappy&&window.Yap, e=window.Efectivo&&Efectivo.puede();
+  return (y?'<button class="btn '+c+' pri" type="button" onclick="Yap.abre()">'+Yap.ic+'Pagar con Yappy</button>':'')+
+    '<button class="btn '+c+(y?'':' pri')+'" type="button" onclick="comprobante()">'+(y?'Pagué por ACH o depósito, subir comprobante':'Subir comprobante')+'</button>'+
+    (e?'<button class="btn '+c+'" type="button" onclick="Efectivo.abre()">Pagar en efectivo</button>':'');
+}
+function pagoNota(){ return S.yappy?'Con Yappy no hace falta comprobante: su factura queda pagada al momento.':'Nuestro equipo lo confirma y su cuenta queda al día.'; }
 function comprobante(){
   var P=abiertas();
   if(!P.length){ toast('No tiene facturas pendientes.'); return; }
@@ -1115,7 +1128,7 @@ function portada(){
 }
 
 /* ── iniciar sesión: RUC + contraseña ── */
-var porQR=false, mascara='', editarRuc=false, viejo=false, sinRucQR=false, desdePortada=false;   /* viejo: el servidor todavía no tiene la entrada por RUC */
+var porQR=false, mascara='', editarRuc=false, viejo=false, sinRucQR=false, desdePortada=false, avisoEnt='';   /* viejo: el servidor todavía no tiene la entrada por RUC */
 function campoRuc(){
   if(viejo) return sinRucQR?'<p class="pista" style="margin:8px 0 14px">Su establecimiento todavía no tiene el RUC registrado. Escríbanos al WhatsApp <b>6264-1647</b> para completarlo.</p>':'';
   var g='';
@@ -1125,7 +1138,7 @@ function campoRuc(){
 function pintarEntrada(){
   ESTADO='entrar'; quitarCandado(); setTimeout(aplicarNoche,0);
   var qs=QC()&&QK()?'?cli='+encodeURIComponent(QC())+'&cod='+encodeURIComponent(QK()):'';
-  escena('<h2>Iniciar sesión</h2><p class="sub">Escriba el RUC de su empresa y su contraseña.</p><div style="height:6px"></div>'+campoRuc()+campoClave('sp-cl2','Su contraseña','current-password')+
+  escena('<h2>Iniciar sesión</h2><p class="sub">Escriba el RUC de su empresa y su contraseña.</p>'+(avisoEnt?'<p class="pista ent-av" role="status">'+esc(avisoEnt)+'</p>':'')+'<div style="height:6px"></div>'+campoRuc()+campoClave('sp-cl2','Su contraseña','current-password')+
     '<button class="btn pri ancho" type="button" id="sp-go">Entrar</button><div class="msg" id="msg"></div>'+
     '<div class="links"><a href="#" id="sp-olv">Olvidé mi contraseña</a> · <a href="#" id="sp-pri">Primera vez: solicitar mi acceso</a></div>'+
     '<p class="sp-pie">Si todavía usa su clave de 6 números, escríbala en «Su contraseña».</p>'+(desdePortada?'<div class="links"><a href="#" id="sp-volver">← Volver al inicio</a></div>':''),'form');
@@ -1149,7 +1162,7 @@ function enviar(secreto,btn){
     if(noExiste(r)){ /* servidor sin la entrada nueva: la de siempre */
       llamar('api_ptlEntrar',String(secreto).replace(/\D/g,'')).then(function(x){ if(!x||!x.ok){ var mm=$('msg'); if(mm){ mm.className='msg'; mm.textContent='El RUC o la contraseña no son correctos.'; } return; } SES=x.sesion; ls('ptl_ses',SES); cargar(); }); return; }
     if(!r||!r.ok){ var mm=$('msg'); if(mm){ mm.className='msg'; mm.textContent=(r&&r.error)||'No se pudo entrar.'; } return; }
-    guardarEntrada(r,ruc||''); cargar();
+    avisoEnt=''; guardarEntrada(r,ruc||''); cargar();
   },function(er){ ocupado(btn,false); var mm=$('msg'); if(mm){ mm.className='msg'; mm.textContent=txtFalla(er); } });
 }
 function iniciar(dePortada){
@@ -1162,6 +1175,9 @@ function iniciar(dePortada){
     if(r&&r.ok&&r.sinRuc){ sinRucQR=true; viejo=true; if(ESTADO==='entrar') pintarEntrada(); return; }
     if(r&&r.ok&&r.mascara){ mascara=r.mascara; if(ESTADO==='entrar'&&!$('sp-ruc')) pintarEntrada(); else if(ESTADO==='entrar'&&$('sp-ruc')&&!rucTxt()) pintarEntrada(); } },function(){});
 }
+window.entrarConAviso=function(t){ avisoEnt=t; iniciar(!(CLI&&COD)); };
+/* para el botón «atrás» del aparato (portal-mejoras.js) */
+window.entradaPaso=function(x){ avisoEnt=''; if(x==='iniciar') iniciar(!(CLI&&COD)); else entrar(); };
 entrar=function(){
   recordarQR();
   /* con el QR del establecimiento, o si ya entró antes en este aparato, va directo al inicio de sesión; en la dirección sola ve la presentación */
@@ -1247,7 +1263,7 @@ window.sp383Acceso=function(){
       if(!r||!r.ok){ msg((r&&r.error)||'No se pudo guardar.'); return; } cerrarModal(); toast('Listo: su contraseña quedó cambiada.'); },function(er){ ocupado(b,false); msg(txtFalla(er)); }); };
 };
 /* la hoja «Agregar ECOVSA a mi celular» no se abre encima del aviso de seguridad: queda para la próxima entrada */
-var hojaIns0=hojaIns; hojaIns=function(){ if(document.querySelector('.sp383-mod')) return; hojaIns0.apply(this,arguments); };
+var hojaIns0=hojaIns; hojaIns=function(){ if(!S||document.querySelector('.sp383-mod')) return; hojaIns0.apply(this,arguments); };
 var pintar0=pintar;
 pintar=function(){
   pintar0.apply(this,arguments);
@@ -1371,9 +1387,9 @@ window.vSedes=function(){
   var h=titulo('Sus sedes',S.sedes.length+' sedes · toque una para ver su detalle');
   h+='<div class="flt"><input id="sd-q" placeholder="Buscar sede…" value="'+esc(BUS)+'">'+[['todas','Todas'],['semana','Les toca esta semana'],['aviso','Con aviso']].map(function(o){ return '<button type="button" data-f="'+o[0]+'" class="'+(FIL===o[0]?'on':'')+'">'+o[1]+'</button>'; }).join('')+'</div>';
   h+='<div class="card tabla tsd"><table><thead><tr><th>Sede</th><th>Frecuencia</th><th>Visitas de '+mesTxt()+'</th><th>Última visita</th><th>Próxima</th><th class="n">Kg en 90 días</th><th>Servicio</th><th></th></tr></thead><tbody>'+
-    L.map(function(s){ var v=vm(s); return '<tr class="clic" data-sd="'+esc(s.clienteId)+'"><td><b>'+esc(s.nombre)+'</b><small>'+esc(s.direccion)+'</small></td><td>'+esc(cap(s.frecuencia)||'—')+'</td><td><span class="vm">'+v.h+' <small>de '+v.t+'</small></span><div class="pb'+(v.h<v.t?' warn':'')+'"><i style="width:'+v.p+'%"></i></div></td><td>'+(s.ultimaVisita?f(s.ultimaVisita):'—')+'</td><td>'+(s.lleno&&s.lleno.proxima?(semana(s)?'<b>'+f(s.lleno.proxima)+'</b>':f(s.lleno.proxima)):'—')+'</td><td class="n">'+kg(s.kg90)+'</td><td>'+estSede(s)+'</td><td class="chev">'+ic('der',16)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+    L.map(function(s){ var v=vm(s); return '<tr class="clic" data-sd="'+esc(s.clienteId)+'"><td><b>'+esc(s.nombre)+'</b><small>'+esc(s.direccion)+'</small></td><td>'+esc(cap(s.frecuencia)||'—')+'</td><td><span class="vm">'+v.h+' <small>de '+v.t+'</small></span><div class="pb'+(v.h<v.t?' warn':'')+'"><i style="width:'+v.p+'%"></i></div></td><td>'+(uvF(s)?f(uvF(s)):'—')+'</td><td>'+(s.lleno&&s.lleno.proxima?(semana(s)?'<b>'+f(s.lleno.proxima)+'</b>':f(s.lleno.proxima)):'—')+'</td><td class="n">'+kg(s.kg90)+'</td><td>'+estSede(s)+'</td><td class="chev">'+ic('der',16)+'</td></tr>'; }).join('')+'</tbody></table></div>';
   h+='<div class="sdc">'+L.map(function(s){ var v=vm(s); return '<div class="s" data-sd="'+esc(s.clienteId)+'"><div class="t"><b>'+esc(s.nombre)+'<small>'+esc(cap(s.frecuencia))+' · '+esc(s.direccion)+'</small></b>'+estSede(s)+'</div>'+
-    '<div class="d"><div><span>Visitas</span><b>'+v.h+' de '+v.t+'</b></div><div><span>Última</span><b>'+(s.ultimaVisita?f(s.ultimaVisita).replace(/ \d{4}$/,''):'—')+'</b></div><div><span>Próxima</span><b>'+(s.lleno&&s.lleno.proxima?f(s.lleno.proxima).replace(/ \d{4}$/,''):'—')+'</b></div></div><div class="pb'+(v.h<v.t?' warn':'')+'"><i style="width:'+v.p+'%"></i></div></div>'; }).join('')+'</div>';
+    '<div class="d"><div><span>Visitas</span><b>'+v.h+' de '+v.t+'</b></div><div><span>Última</span><b>'+(uvF(s)?f(uvF(s)).replace(/ \d{4}$/,''):'—')+'</b></div><div><span>Próxima</span><b>'+(s.lleno&&s.lleno.proxima?f(s.lleno.proxima).replace(/ \d{4}$/,''):'—')+'</b></div></div><div class="pb'+(v.h<v.t?' warn':'')+'"><i style="width:'+v.p+'%"></i></div></div>'; }).join('')+'</div>';
   if(!L.length) h+='<div class="card"><p style="color:var(--gris);margin:0">No hay sedes con ese filtro.</p></div>';
   setTimeout(enganchar,0);
   return h;
@@ -1389,10 +1405,10 @@ function vSede(id){
   var s=S.sedes.find(function(x){ return x.clienteId===id; }); if(!s){ SEDE=null; return vSedes(); }
   var v=vm(s), R=S.recibos.filter(function(r){ return r.sede===s.nombre; }), C=(S.certificados||[]).filter(function(c){ return c.sede===s.nombre; }), E=(S.equipo||[]).filter(function(p){ return p.sede===s.nombre; });
   var h='<button class="volver" id="sd-v" type="button">‹ Sus sedes</button>'+titulo(esc(s.nombre),esc(s.direccion)+' · frecuencia '+esc(String(s.frecuencia).toLowerCase()));
-  h+='<div class="grid g4"><div class="card kpi"><b>'+v.h+' de '+v.t+'</b><span>visitas de '+mesTxt()+'</span><div class="pb'+(v.h<v.t?' warn':'')+'"><i style="width:'+v.p+'%"></i></div></div><div class="card kpi"><b>'+(s.ultimaVisita?f(s.ultimaVisita):'—')+'</b><span>última visita</span></div><div class="card kpi"><b>'+(s.lleno&&s.lleno.proxima?f(s.lleno.proxima):'—')+'</b><span>próxima en su plan</span></div><div class="card kpi"><b>'+kg(s.kg90)+' kg</b><span>recolectados en 90 días</span></div></div>';
+  h+='<div class="grid g4"><div class="card kpi"><b>'+v.h+' de '+v.t+'</b><span>visitas de '+mesTxt()+'</span><div class="pb'+(v.h<v.t?' warn':'')+'"><i style="width:'+v.p+'%"></i></div></div><div class="card kpi"><b>'+(uvF(s)?f(uvF(s)):'—')+'</b><span>última visita</span></div><div class="card kpi"><b>'+(s.lleno&&s.lleno.proxima?f(s.lleno.proxima):'—')+'</b><span>próxima en su plan</span></div><div class="card kpi"><b>'+kg(s.kg90)+' kg</b><span>recolectados en 90 días</span></div></div>';
   h+=s.lleno&&s.lleno.abierta?'<div class="ll-card ya" style="margin-top:14px"><span class="il">'+ilu('lleno')+'</span><span class="tx"><b>Esta sede avisó que su depósito está lleno</b><small>Aviso '+esc(s.lleno.abierta.folio)+' del '+f(s.lleno.abierta.fecha)+'. Logística lo está programando.</small></span><span class="tag t-info">En proceso</span></div>':'';
   h+='<div class="grid g-ini" style="margin-top:14px"><div class="card"><h3>Últimas visitas de la sede</h3>'+(R.length?R.slice(0,5).map(filaRec).join(''):'<p style="color:var(--gris)">Todavía no hay visitas registradas.</p>')+'</div>'+
-    '<div class="card"><h3>Certificados de tratamiento</h3>'+(C.length?C.slice(0,6).map(function(c){ return '<div class="fila"><div class="tx"><b>'+esc(c.folio)+'</b><small>Del '+f(c.desde)+' al '+f(c.hasta)+' · '+kg(c.kg)+' kg</small></div>'+(c.cerrado?'<span class="tag t-warn" title="Se libera al confirmar el pago del periodo">🔒 Se libera al pagar</span>':'<a class="btn sm" href="'+esc(doc(c.url))+'" target="_blank" rel="noopener">Descargar</a>')+'</div>'; }).join(''):'<p style="color:var(--gris);margin:0">Todavía no hay certificados de esta sede. Se emiten por periodo.</p>')+
+    '<div class="card"><h3>Certificados de tratamiento</h3>'+(C.length?C.slice(0,6).map(function(c){ return '<div class="fila"><div class="tx"><b>'+esc(c.folio)+'</b><small>Del '+f(c.desde)+' al '+f(c.hasta)+' · '+kg(c.kg)+' kg</small></div>'+(c.cerrado?'<span class="tag t-warn" title="Se libera al confirmar el pago del periodo">'+CAND+' Se libera al pagar</span>':'<a class="btn sm" href="'+esc(doc(c.url))+'" target="_blank" rel="noopener">Descargar</a>')+'</div>'; }).join(''):'<p style="color:var(--gris);margin:0">Todavía no hay certificados de esta sede. Se emiten por periodo.</p>')+
     ((S.informes||[]).some(function(x){ return x.sede===s.nombre; })?'<h3 style="margin-top:18px">Informes de la clínica <span class="tag t-gris" style="margin-left:6px">no son certificados</span></h3>'+filasInf(S.informes.filter(function(x){ return x.sede===s.nombre; }),false):'')+   // api 3.56
     '<h3 style="margin-top:18px">Quién de esta sede entra al portal</h3>'+(E.length?E.map(function(p){ return '<div class="fila"><div class="tx"><b>'+esc(p.nombre)+'</b><small>'+esc(p.cargo)+'</small></div>'+(p.estado==='activo'?'<span class="tag t-ok">Activo</span>':'<span class="tag t-warn">Invitado</span>')+'</div>'; }).join(''):'<p style="color:var(--gris);margin:0 0 8px">Nadie de esta sede tiene acceso todavía.</p>')+
     '<button class="btn sm" style="margin-top:8px" onclick="pedirPersona()">Pedir un acceso para esta sede</button></div></div>';
@@ -1423,7 +1439,7 @@ window.vEquipo=function(){
 (function(){
 var P0={ inicio:window.vInicio, sedes:window.vSedes, equipo:window.vEquipo, recibos:window.vRecibos, servicios:window.vServicios, facturas:window.vFacturas,
   secciones:window.secciones, pintar:window.pintar, certMini:window.certMini, pedirPersona:window.pedirPersona, ir:window.ir };
-var SOL={ tipo:'', servicio:'', sede:'', exito:'' }, CORP={ query:'', filter:'todas', site:'', accessSite:'' }, CAL={ site:'' };
+var SOL={ tipo:'', servicio:'', sede:'', exito:'' }, CORP={ query:'', filter:'todas', site:'', accessSite:'' }, CAL={ site:'' }; window.CORP=CORP;
 var SERVICIOS=['Desechos peligrosos','Desechos sólidos','Fumigación y control de plagas','Bolsas rojas','Envase para punzocortantes','Contenedor con pedal','Asesoría','Facturas y pagos','Otro servicio'];
 var TIPOS=['Primera recolección','Programar visita','Cambio de fecha','Cotización','Solicitar productos','Consulta','Consulta sobre certificado','Consulta sobre mi factura o pago','Asesoría'];
 
@@ -1578,7 +1594,7 @@ function sgDia(){ var d=new Date((SG.hoy||S.hoy)+'T12:00:00'); return ['domingo'
 /* la tarjeta del inicio el día de la visita */
 function sgTarjeta(){
   var v=SG.v, d=new Date((SG.hoy||S.hoy)+'T12:00:00'), ey='Su recolección es hoy', h2, sm, btn, camino=true;
-  if(v.estado==='hecha'){ ey='Su recolección de hoy'; h2='Recolección hecha ✓'; sm=(v.desde?h12(v.desde)+' a '+h12(v.hasta)+' · ':'')+String(v.kg).replace('.',',')+' kg'+(v.recibo?' · recibo '+esc(v.recibo):''); btn=v.url?'<a class="btn" href="'+esc(v.url)+'" target="_blank" rel="noopener">Ver recibo</a>':''; camino=false; }
+  if(v.estado==='hecha'){ ey='Su recolección de hoy'; h2='Recolección hecha ✓'; sm=(v.desde?h12(v.desde)+' a '+h12(v.hasta)+' · ':'')+kg(v.kg||0)+' kg'+(v.recibo?' · recibo '+esc(v.recibo):''); btn=v.url?'<a class="btn" href="'+esc(v.url)+'" target="_blank" rel="noopener">Ver recibo</a>':''; camino=false; }
   else if(v.estado==='norecolectada'){ h2='Hoy no se pudo hacer la recolección'; sm='Nuestro equipo se comunicará con usted para coordinar la visita.'; btn=accion('Escribir a ECOVSA',"solicitar('Programar visita','Desechos peligrosos')"); camino=false; }
   else if(v.estado==='llego'){ h2='El vehículo llegó a su local'; sm='Llegó a las '+h12(v.llegada)+'.'; btn=accion('Ver en qué va',"ir('seguimiento')",'pri'); }
   else if(v.estado==='programada'){ h2='Hoy pasamos por su local'; sm='El vehículo todavía no sale a la ruta'+(v.faltan?' · antes de su local hay '+v.faltan+(v.faltan===1?' parada':' paradas'):'')+'.'; btn=accion('Ver en qué va',"ir('seguimiento')",'pri'); camino=false; }
@@ -1598,7 +1614,7 @@ function vSeguimiento(){
   }
   var e=v.estado, paso={programada:1,lejos:2,siguiente:3,llego:4,hecha:6,norecolectada:2}[e]||1;
   var grande=e==='hecha'?'Hecha ✓':e==='llego'?'Ya llegó':e==='norecolectada'?'No se pudo hacer':e==='programada'?'Hoy':sgRango(v);
-  var bajo=e==='hecha'?(v.desde?h12(v.desde)+' a '+h12(v.hasta)+' · ':'')+String(v.kg).replace('.',',')+' kg recolectados':e==='llego'?'El vehículo está en su local desde las '+h12(v.llegada)
+  var bajo=e==='hecha'?(v.desde?h12(v.desde)+' a '+h12(v.hasta)+' · ':'')+kg(v.kg||0)+' kg recolectados':e==='llego'?'El vehículo está en su local desde las '+h12(v.llegada)
     :e==='norecolectada'?'Nuestro equipo se comunicará con usted.':e==='programada'?'El vehículo todavía no sale a la ruta':e==='siguiente'?'Su local es la siguiente parada':(v.faltan===1?'Falta 1 parada':'Faltan '+v.faltan+' paradas')+' antes de su local';
   var tag=e==='hecha'?'<span class="tag t-ok">Recolección hecha</span>':e==='llego'?'<span class="tag t-ok">En su local</span>':e==='norecolectada'?'<span class="tag t-warn">Por coordinar</span>':e==='programada'?'<span class="tag t-info">Programada</span>':'<span class="sg-camino"><i></i>En camino</span>';
   var conMapa=e==='siguiente'&&v.camion&&v.local;
@@ -1614,7 +1630,7 @@ function vSeguimiento(){
     li(2,'Ruta iniciada',e==='programada'?'Pendiente':(v.salio?'El vehículo salió a las '+h12(v.salio):'El vehículo ya está en ruta')+(e==='lejos'?(v.faltan===1?' · falta 1 parada':' · faltan '+v.faltan+' paradas'):''))+
     li(3,'En camino a su local',paso>=3?'Su local es la siguiente parada'+(e==='siguiente'?' · '+sgRango(v):''):'Le avisamos aquí cuando sea la siguiente')+
     li(4,'Llegada a su local',e==='llego'?h12(v.llegada):e==='hecha'&&v.desde?h12(v.desde):'Pendiente')+
-    li(5,'Recolección hecha',e==='hecha'?(v.hasta?h12(v.hasta)+' · ':'')+String(v.kg).replace('.',',')+' kg'+(v.url?' · <a href="'+esc(v.url)+'" target="_blank" rel="noopener">recibo '+esc(v.recibo)+'</a>':''):'Pendiente')+
+    li(5,'Recolección hecha',e==='hecha'?(v.hasta?h12(v.hasta)+' · ':'')+kg(v.kg||0)+' kg'+(v.url?' · <a href="'+esc(v.url)+'" target="_blank" rel="noopener">recibo '+esc(v.recibo)+'</a>':''):'Pendiente')+
     '</ol></section></div>';
 }
 /* el mapa: Leaflet se carga solo cuando hace falta */
@@ -1663,16 +1679,16 @@ function corpCard(s){
   var nx=corpNext(s), tm=corpTeam(s), av=s.lleno&&s.lleno.abierta;
   return '<article class="card corp-site"><div class="corp-sitehead"><h3>'+esc(s.nombre)+'</h3><span class="tag '+(s.estado==='activo'?'t-ok':'t-warn')+'">'+(s.estado==='activo'?'Servicio activo':'En pausa')+'</span></div><p class="corp-address">'+esc(s.direccion)+'</p>'+corpProgressMarkup(s)+
     '<dl class="corp-details"><div><dt>Próxima visita '+(confDe(s)?'confirmada':'estimada')+'</dt><dd>'+(nx?fl(nx):'Primera visita por coordinar')+'<small class="corp-estimate">'+(confDe(s)?'Ya está en la ruta de ese día.':'Según frecuencia y última visita. Pendiente de coordinación.')+'</small></dd></div><div><dt>Encargado con acceso</dt><dd>'+(tm.length?esc(tm.map(function(p){ return p.nombre; }).join(', ')):'Sin encargado asignado')+'</dd></div>'+
-    '<div><dt>Última visita</dt><dd>'+(s.ultimaVisita?f(s.ultimaVisita):'Aún sin visitas')+'</dd></div><div><dt>Recolectado en '+esc(mesTx())+'</dt><dd>'+kg(kgMesDe(s))+' kg</dd></div></dl>'+
+    '<div><dt>Última visita</dt><dd>'+(uvF(s)?f(uvF(s)):'Aún sin visitas')+'</dd></div><div><dt>Recolectado en '+esc(mesTx())+'</dt><dd>'+kg(kgMesDe(s))+' kg</dd></div></dl>'+
     (av?'<p class="corp-note">Aviso de depósito lleno '+esc(av.folio)+' · Logística lo está programando</p>':'')+
     '<div class="r-act">'+(CORP.site?'':accion('Ver detalle',"corpOpen('"+esc(s.clienteId)+"')",'sm pri'))+accion(tm.length?'Gestionar accesos':'Asignar encargado',tm.length?"ir('equipo')":"corpAccess('"+esc(s.clienteId)+"')",'sm')+'</div></article>';
 }
 function corpSiteList(L){
   return '<div class="corp-sites corp-listwrap"><table class="corp-list"><thead><tr><th>Sede / encargado</th><th>Frecuencia</th><th>Visitas del mes</th><th>Última recolección</th><th>Próxima estimada</th><th>Acciones</th></tr></thead><tbody>'+L.map(function(s){
     var p=corpProgress(s), tm=corpTeam(s), nx=corpNext(s);
-    return '<tr><td><b>'+esc(s.nombre)+'</b><small>'+esc(s.direccion)+'</small><small>'+esc(tm.length?tm.map(function(x){ return x.nombre; }).join(', '):'Sin encargado con acceso')+'</small></td><td>'+esc(cap(s.frecuencia)||'—')+'</td>'+
-      '<td><strong class="corp-listcount">'+p.done+' de '+(p.total||'—')+'</strong><small>'+(!p.total?'Cantidad por confirmar':p.remaining?p.remaining+' pendiente'+(p.remaining===1?'':'s'):'Completadas')+'</small>'+(p.total?'<div class="pb '+(p.remaining?'warn':'')+'"><i style="width:'+p.percent+'%"></i></div>':'')+'</td>'+
-      '<td>'+(s.ultimaVisita?f(s.ultimaVisita):'Aún sin visitas')+'</td><td>'+(nx?f(nx):'Por coordinar')+'<small>'+(confDe(s)?'Confirmada':'Fecha tentativa')+'</small></td><td><div class="r-act">'+accion('Ver detalle',"corpOpen('"+esc(s.clienteId)+"')",'sm')+(!tm.length?accion('Asignar encargado',"corpAccess('"+esc(s.clienteId)+"')",'sm'):'')+'</div></td></tr>'; }).join('')+'</tbody></table></div>';
+    return '<tr><td class="cl-n"><b>'+esc(s.nombre)+'</b><small>'+esc(s.direccion)+'</small><small>'+esc(tm.length?tm.map(function(x){ return x.nombre; }).join(', '):'Sin encargado con acceso')+'</small></td><td data-t="Frecuencia">'+esc(cap(s.frecuencia)||'—')+'</td>'+
+      '<td data-t="Visitas del mes"><strong class="corp-listcount">'+p.done+' de '+(p.total||'—')+'</strong><small>'+(!p.total?'Cantidad por confirmar':p.remaining?p.remaining+' pendiente'+(p.remaining===1?'':'s'):'Completadas')+'</small>'+(p.total?'<div class="pb '+(p.remaining?'warn':'')+'"><i style="width:'+p.percent+'%"></i></div>':'')+'</td>'+
+      '<td data-t="Última recolección">'+(uvF(s)?f(uvF(s)):'Aún sin visitas')+'</td><td data-t="Próxima estimada">'+(nx?f(nx):'Por coordinar')+'<small>'+(confDe(s)?'Confirmada':'Fecha tentativa')+'</small></td><td class="cl-a"><div class="r-act">'+accion('Ver detalle',"corpOpen('"+esc(s.clienteId)+"')",'sm')+(!tm.length?accion('Asignar encargado',"corpAccess('"+esc(s.clienteId)+"')",'sm'):'')+'</div></td></tr>'; }).join('')+'</tbody></table></div>';
 }
 function inicioCorp(){
   var h=P0.inicio(); if(S.cuenta.estado==='suspendida') return h;
@@ -1972,6 +1988,7 @@ function pxIc(n,s,c){ var P={ casa:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h1
   descarga:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', chat:'<path d="M4 5h16v11H9.5L5 20v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/>', escudo:'<path d="M12 3 5 6v5.5c0 4.5 3 8.2 7 9.5 4-1.3 7-5 7-9.5V6z"/><path d="M9 12l2 2 4-4"/>' };
   s=s||22; return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>'; }
 function pxPasos(){
+  if(window.pxPasosCielo) return window.pxPasosCielo();
   var corp=k2corp();
   var P=corp?[
     { s:'[data-v="inicio"]', ir:'inicio', i:'casa', t:'Aquí empieza todo', x:'Su <b>Resumen</b>: el avance del mes en todas sus sedes y lo que necesita su atención.' },
@@ -2013,6 +2030,7 @@ function pxRecorrido(){
       if(!t){ if(i<P.length-1){ i++; pinta(); } else pxFin('terminado'); return; }
       t.scrollIntoView({ block:'center', inline:'center' });
       setTimeout(function(){
+        t=pxVisible(p.s)||t;   /* la pantalla pudo repintarse al llegar los datos */
         var r=t.getBoundingClientRect(), pad=6, ult=i===P.length-1;
         luz.style.left=(r.left-pad)+'px'; luz.style.top=(r.top-pad)+'px'; luz.style.width=(r.width+pad*2)+'px'; luz.style.height=(r.height+pad*2)+'px';
         g.innerHTML='<span class="em">'+pxIc(p.i,22,'#fff')+'</span><h3>'+p.t+'</h3><p>'+p.x+'</p><div class="pts">'+P.map(function(z,k){ return '<i class="'+(k===i?'on':k<i?'ya':'')+'"></i>'; }).join('')+'</div>'+
@@ -2025,7 +2043,7 @@ function pxRecorrido(){
         $('px-nv').onchange=function(){ PX.nv=this.checked; };
         var a=g.querySelector('.ant'), s=g.querySelector('.sal');
         if(a) a.onclick=function(){ i--; pinta(); };
-        if(s) s.onclick=function(){ pxFin(PX.nv?'nomostrar':'ahorano',PX.nv?'No se lo volvemos a mostrar. La guía queda en el botón «?»':'Se lo mostramos la próxima vez que entre'); };
+        if(s) s.onclick=function(){ pxFin(PX.nv?'nomostrar':'ahorano',PX.nv?'No se lo volvemos a mostrar. La guía queda en «Ayuda»':'Se lo mostramos la próxima vez que entre'); };
         g.querySelector('.sig').onclick=function(){ if(ult) pxFin(PX.nv?'nomostrar':'terminado','Listo: ya conoce su portal'); else { i++; pinta(); } };
         g.querySelector('.sig').focus();
       },260);
@@ -2050,26 +2068,32 @@ function pxAyuda(){
 }
 
 /* ── 4 · los Términos y la Política de privacidad (los enciende el servidor cuando Legal apruebe) ── */
+/* los textos se publican desde el SOC y se leen en politica.html; aquí se piden los que falten: los dos la primera vez, o solo el que cambió */
+var TYC={terminos:['lista','Términos y condiciones','Cómo funciona el portal, su contraseña y el uso correcto'],privacidad:['escudo','Política de privacidad','Qué datos usamos, para qué y sus derechos']};
+function tycA(k){ return '<a href="politica.html?d='+k+'" target="_blank" rel="noopener" style="color:var(--marca)"><b>'+TYC[k][1]+'</b></a>'; }
 function PTL_terminos(listo){
   if(document.querySelector('.tyc-fondo')) return;
+  var g=(S&&S.legal)||{}, cambio=!!g.cambio, F=g.falta&&g.falta.length?g.falta:['terminos','privacidad'], nt=cambio?(g.notas||[]):[], ig=nt.length>1&&nt[0].nota===nt[1].nota;
   var f=document.createElement('div'); f.className='tyc-fondo';
-  f.innerHTML='<div class="tyc-hoja" role="dialog" aria-modal="true" aria-labelledby="tyc-t"><div class="cb"><span class="tyc-em"><img src="'+EMB+'" alt="ECOVSA"></span><h2 id="tyc-t">Antes de empezar</h2><p>Lea y acepte las condiciones de uso de su portal.</p></div>'+
-    '<div class="tyc-txt"><p>Su portal de ECOVSA le permite consultar sus recibos, certificados, facturas y pagos, y pedirnos servicios. Para usarlo, le pedimos aceptar:</p>'+
-    '<a class="tyc-doc" href="terminos.html" target="_blank" rel="noopener">'+pxIc('lista',20)+'<span><b>Términos y condiciones de uso</b><small>Cómo funciona el portal, su contraseña y el uso correcto</small></span></a>'+
-    '<a class="tyc-doc" href="privacidad.html" target="_blank" rel="noopener">'+pxIc('escudo',20)+'<span><b>Política de privacidad</b><small>Qué datos usamos, para qué y sus derechos</small></span></a>'+
-    '<p class="tyc-nota">ECOVSA usa sus datos para prestarle el servicio, facturar y comunicarse con usted. No los vendemos. Puede ejercer sus derechos escribiendo a info@ecovsa.com.</p></div>'+
-    '<div class="tyc-pie"><label class="tyc-chk"><input type="checkbox" id="tyc-ac"><span>He leído y acepto los <b>Términos y condiciones</b> y la <b>Política de privacidad</b> de ECOVSA.</span></label>'+
-    '<button type="button" class="btn pri ancho" id="tyc-ok" disabled>Aceptar y entrar</button><div class="tyc-n">Cada persona que entra al portal los acepta con su nombre. Queda guardado quién aceptó, cuándo y qué versión.</div></div></div>';
+  f.innerHTML='<div class="tyc-hoja" role="dialog" aria-modal="true" aria-labelledby="tyc-t"><div class="cb"><span class="tyc-em"><img src="'+EMB+'" alt="ECOVSA"></span><h2 id="tyc-t">'+(cambio?(F.length>1?'Actualizamos nuestras políticas':F[0]==='terminos'?'Actualizamos los Términos':'Actualizamos la Política de privacidad'):'Antes de empezar')+'</h2><p>'+(cambio?'Lea lo que cambió y acéptelo para seguir usando su portal.':'Lea y acepte las condiciones de uso de su portal.')+'</p></div>'+
+    '<div class="tyc-txt">'+(cambio?(ig?nt.slice(0,1):nt).map(function(x){ return '<p><b>Qué cambió'+(nt.length>1&&!ig?' en '+(x.doc==='terminos'?'los Términos':'la Política'):'')+':</b> '+esc(x.nota)+'</p>'; }).join(''):'<p>Su portal de ECOVSA le permite consultar sus recibos, certificados, facturas y pagos, y pedirnos servicios. Para usarlo, le pedimos aceptar:</p>')+
+    F.map(function(k){ return '<a class="tyc-doc" href="politica.html?d='+k+'" target="_blank" rel="noopener">'+pxIc(TYC[k][0],20)+'<span><b>'+TYC[k][1]+'</b><small>'+TYC[k][2]+'</small></span></a>'; }).join('')+
+    (cambio?'':'<p class="tyc-nota">ECOVSA usa sus datos para prestarle el servicio, facturar y comunicarse con usted. No los vendemos. Puede ejercer sus derechos escribiendo a info@ecovsa.com.</p>')+'</div>'+
+    '<div class="tyc-pie">'+F.map(function(k){ return '<label class="tyc-chk"><input type="checkbox" id="'+(k==='terminos'?'tyc-ac':'tyc-pr')+'"><span>'+(k==='terminos'?'He leído y acepto los '+tycA(k)+' de ECOVSA.':'He leído la '+tycA(k)+' y autorizo el tratamiento de mis datos personales.')+'</span></label>'; }).join('')+
+    '<button type="button" class="btn pri ancho" id="tyc-ok" disabled>'+(cambio?'Aceptar y seguir':'Aceptar y entrar')+'</button><div class="tyc-n">Cada persona que entra al portal los acepta con su nombre. Queda guardado quién aceptó, cuándo y qué versión.</div></div></div>';
   document.body.appendChild(f);
-  $('tyc-ac').onchange=function(){ $('tyc-ok').disabled=!this.checked; };
+  var C=[].slice.call(f.querySelectorAll('.tyc-chk input')); C.forEach(function(c){ c.onchange=function(){ $('tyc-ok').disabled=!C.every(function(x){ return x.checked; }); }; });
   $('tyc-ok').onclick=function(){ f.remove(); listo(); };
 }
 function pxAceptar(listo){
   PTL_terminos(function(){
-    llamar('api_ptlAceptar',SES,S.legal.version).then(function(r){ if(r&&r.ok){ S.legal.pideAceptar=false; toast('Términos aceptados'); listo(); } else { toast((r&&r.error)||'No se pudo guardar'); if(r&&r.recargar) setTimeout(function(){ location.reload(); },1500); } },
+    llamar('api_ptlAceptar',SES,S.legal.version).then(function(r){ if(r&&r.ok){ S.legal.pideAceptar=false; S.legal.falta=[]; toast('Aceptado. Gracias.'); listo(); } else { toast((r&&r.error)||'No se pudo guardar'); if(r&&r.recargar) setTimeout(function(){ location.reload(); },1500); } },
       function(){ toast('Sin conexión: no se guardó. Intente de nuevo.'); setTimeout(function(){ pxAceptar(listo); },400); });
   });
 }
+/* si se publicó una versión nueva con el portal abierto, al pagar el servidor lo dice y aquí se pide */
+var llamarL=llamar;
+llamar=function(){ return llamarL.apply(null,arguments).then(function(r){ if(r&&!r.ok&&r.legalInfo&&S){ S.legal=r.legalInfo; setTimeout(function(){ pxAceptar(function(){}); },300); } return r; }); };
 window.PTL_terminos=PTL_terminos;
 
 /* el orden al entrar: Términos (si los pide) → paseo (si no lo terminó) → la hoja para instalar */
@@ -2079,8 +2103,8 @@ PX.hoja=function(){ return tocaHoja0()&&!HOJA_YA; };
 function pxArranque(){
   if(pxYa||!S||S.cuenta.estado==='suspendida') return; pxYa=true;
   PX.bloq=!!(S.recorrido||(S.legal&&S.legal.pideAceptar));   /* la hoja para instalar espera a que terminen */
-  var paseo=function(){ if(S.recorrido) setTimeout(pxRecorrido,500); else if(PX.hoja()) setTimeout(hojaIns,800); };
-  var arranca=function(){ if(S.legal&&S.legal.pideAceptar) setTimeout(function(){ pxAceptar(paseo); },400); else paseo(); };
+  var paseo=function(){ if(!S) return; if(S.recorrido) setTimeout(pxRecorrido,500); else if(PX.hoja()) setTimeout(hojaIns,800); };
+  var arranca=function(){ if(!S) return; if(S.legal&&S.legal.pideAceptar) setTimeout(function(){ pxAceptar(paseo); },400); else paseo(); };
   /* espera a que se levante la cortina de carga, para que nada quede detrás de ella */
   (function espera(n){ if(document.getElementById('eco-cortina')&&n<60) setTimeout(function(){ espera(n+1); },200); else arranca(); })(0);
 }
@@ -2187,6 +2211,9 @@ window.pintar=(function(o){ return function(){
     if($('r-request')){ P44.otra=false; ['r-type','r-service','r-sede'].forEach(function(id){ var e=$(id); if(e) e.addEventListener('change',function(){ var di=$('r-date'); if(di) di.value=''; p44Dias(); }); }); p44Dias(); }
   }catch(e){ console.warn(e); }
 }; })(window.pintar);
+/* 3.190 · lo que usa la capa visual «Cielo limpio» (portal-cielo.js) */
+window.verSolicitud=verSolicitud;   /* lo usan los botones «Ver la solicitud» */
+window.P2={ ev:k2eventos, K2S:K2S, multi:k2multi, est:k2est, lun:k2lun, mas:k2mas, rango:k2rango, largo:k2largo, vista:function(){ return k2vista(); }, SG:SG, sgRango:sgRango, h12:h12, team:corpTeam, next:corpNext, needs:corpNeeds, prog:corpProgress, verSolicitud:verSolicitud, solAbierta:solAbierta, fumAbierta:fumAbierta, SOL:SOL, recorrido:pxRecorrido, uso:usoMarca, T44:P44T };
 /* fin 3.44 */
 if(S) pintar();
 })();
@@ -3016,13 +3043,14 @@ function enCamino351(){
     '<p class="qn-n" style="margin:10px 0 0">Ese día, aquí verá:</p><div class="sg-pv">'+st('camion','Salió el camión')+st('pin','Por dónde va')+st('reloj','Hora de llegada')+st('ok','Su recibo')+'</div></section>';
   if(u&&u.fecha){ var du=new Date(u.fecha+'T12:00:00');
     h+='<section class="card in-prox"><h3>Así fue su última visita<span class="sp"></span><a href="#" onclick="ir(\'recibos\');return false">Ver recibos</a></h3><div class="in-l"><div class="d"><b>'+du.getDate()+'</b><span>'+MES[du.getMonth()]+'</span></div><div class="tx"><b>Recolección</b><small>'+(u.recibo?'Recibo '+esc(u.recibo):fl(u.fecha))+'</small></div><button class="btn sm" type="button" onclick="ir(\'recibos\')">Ver</button></div>'+
-      '<div class="sg-ul"><div><span>Llegó</span><b>'+esc(u.desde||'—')+'</b></div><div><span>Estuvo</span><b>'+(u.minutos!=null?u.minutos+' min':'—')+'</b></div><div><span>Se llevó</span><b>'+String(u.kg||0).replace('.',',')+' kg</b></div></div></section>'; }
+      '<div class="sg-ul"><div><span>Llegó</span><b>'+esc(u.desde||'—')+'</b></div><div><span>Estuvo</span><b>'+(u.minutos!=null?u.minutos+' min':'—')+'</b></div><div><span>Se llevó</span><b>'+kg(u.kg||0)+' kg</b></div></div></section>'; }
   if(!VISTA&&S.sedes.length===1&&s.tieneWhats){ var a=s.aceptaWhats||'';
     h+='<section class="card in-prox"><div class="in-l" style="border:0"><div class="d"><b>'+ic('chat',18)+'</b></div><div class="tx"><b>'+(a==='si'?'Le avisamos por WhatsApp':'¿Le avisamos por WhatsApp?')+'</b><small>Cuando su recolección quede confirmada, con el día y la hora aproximada.</small></div>'+
       (a==='si'?'<button class="btn sm" type="button" onclick="w48(false)">No quiero avisos</button>':'<button class="btn sm pri" type="button" onclick="w48(true)">Sí, avisarme</button>')+'</div></section>'; }
   vac.outerHTML=h;
 }
 
+window.P5={ visitas:visitas, seVe:seVe, estado:estadoL, fechaDe:fechaDe, grupoDe:grupoDe };
 /* ═════ enganche: pintar ═════ */
 var p0=window.pintar;
 window.pintar=function(){
@@ -3073,6 +3101,7 @@ function solo(F,s){
 }
 window.sede53=function(id){ SEL=id||''; try{ localStorage.setItem('ptl_sede53',SEL); }catch(e){} window.scrollTo(0,0); pintar(); };
 window.sede53Visto=function(){ try{ localStorage.setItem('ptl_adm53',String(FULL.yo.adminEn||'1')); }catch(e){} pintar(); };
+window.P53={ full:function(){ return FULL||S; }, adm:adm, sel:function(){ return SEL; }, nom:nom, porSede:POR_SEDE };
 /* «En camino» de la sede elegida */
 var ll0=window.llamar;
 window.llamar=function(fn){ var a=[].slice.call(arguments); if(fn==='api_ptlSeguimiento'&&adm()&&a.length<3&&S&&S.sedes&&S.sedes[0]) a.push(S.sedes[0].clienteId); return ll0.apply(this,a); };
@@ -3178,8 +3207,13 @@ window.pintar=function(){
 
 </script>
 <script src="portal3102-common.js?v=3102"></script>
-<script src="portal3102-portal.js?v=3104"></script>
-<script src="portal3104-recibos.js?v=3104"></script>
-<script src="facturas-hojas.js?v=3172"></script>
+<script src="portal3102-portal.js?v=3105"></script>
+<script src="portal3104-recibos.js?v=3105"></script>
+<link rel="stylesheet" href="yappy.css?v=1">
+<script src="yappy.js?v=1"></script>
+<script src="facturas-hojas.js?v=3187"></script>
+<script src="pagos-efectivo.js?v=1"></script>
+<script src="portal-cielo.js?v=1"></script>
+<script src="portal-mejoras.js?v=1"></script>
 </body>
 </html>

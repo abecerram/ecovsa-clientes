@@ -24,7 +24,7 @@
     a.querySelector('.hj-e').innerHTML = '<h4>' + mesDe(x.fecha) + '</h4><span class="tag ' + e[0] + '">' + e[1] + '</span>'; a.querySelector('.hj-n span').textContent = 'Factura ' + (H.i + 1) + ' de ' + n;
     var b = a.querySelectorAll('.hj-n button'); b[0].disabled = !H.i; b[1].disabled = H.i === n - 1;
     a.querySelectorAll('.hj-t button').forEach(function (c, i) { c.classList.toggle('on', i === H.i); if (i === H.i) { c.setAttribute('aria-current', 'true'); var z = c.parentNode; if (z.scrollWidth > z.clientWidth) z.scrollTo({ left: c.offsetLeft - z.clientWidth / 2 + c.offsetWidth / 2, behavior: qt ? 'auto' : 'smooth' }); } else c.removeAttribute('aria-current'); });
-    a.querySelector('.hj-b').innerHTML = (x.saldo > .009 ? '<button class="btn pri" type="button" onclick="Hojas.pague()">Subir comprobante</button>' : '') + '<button class="btn" type="button" onclick="Hojas.duda()">Tengo una duda con esta factura</button>';
+    a.querySelector('.hj-b').innerHTML = (x.saldo > .009 && S.yappy && window.Yap ? '<button class="btn pri" type="button" onclick="Yap.abre(Hojas.cual())">' + Yap.ic + 'Pagar con Yappy</button>' : '') + (x.saldo > .009 ? '<button class="btn' + (S.yappy ? '' : ' pri') + '" type="button" onclick="Hojas.pague()">' + (S.yappy ? 'Pagué por ACH o depósito, subir comprobante' : 'Subir comprobante') + '</button>' : '') + '<button class="btn" type="button" onclick="Hojas.duda()">Tengo una duda con esta factura</button>';
   }
   function escena(ya) {
     var z = $('hj-z'); if (!z) return; var V = {}, C = {}, L = H.L, i;
@@ -55,7 +55,7 @@
   };
   window.pintar = function () { var r = p0.apply(this, arguments); if (V === 'facturas') tras(); return r; };
   window.Hojas = {
-    va: va,
+    va: va, cual: function () { return H.L[H.i].factura; },
     modo: function (m) { if (H.m === m) return; H.m = m; var w = $('hj-w'), d = document.createElement('div'), go = function () { d.innerHTML = window.vFacturas(); w.innerHTML = d.querySelector('#hj-w').innerHTML; tras(); }; go(); if (!qt) { var s = w.querySelector('.hj-s'); s.className = 'hj-s ' + (m === 'hojas' ? 'lista' : 'hojas'); void s.offsetWidth; s.className = 'hj-s ' + m; w.classList.remove('en'); void w.offsetWidth; w.classList.add('en'); } },
     pague: function () { var n = H.L[H.i].factura; comprobante(); var x = $('cp-x'); x.querySelectorAll('input').forEach(function (c) { c.checked = c.value === n; }); x.onchange(); },
     duda: function () { var n = H.L[H.i].factura; S.facturas.sort(function (p, q) { return (q.factura === n) - (p.factura === n); }); saAbrir('pagos', 'duda'); saFac(n, true); }
