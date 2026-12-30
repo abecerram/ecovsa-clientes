@@ -87,7 +87,7 @@
     m.bs = BT(x.c && !x.p ? 'Pedir otra fecha' : 'Cambiar la fecha', cambiar(x), 'bl') + (gr ? BT('Pedir otra visita', 'queNecesita()', 'vd') : BT('Ver calendario', "ir('calendario')", 'vd'));
     return m;
   }
-  /* 3.203 · con varias sedes, el recuadro dice la próxima visita de cada una, con su nombre. Hasta 4 caben una por una; un corporativo o quien tiene más ve el resumen y las que vienen primero */
+  /* 3.204 · con varias sedes, el recuadro dice la próxima visita de cada una, con su nombre. Hasta 4 caben una por una; un corporativo o quien tiene más ve el resumen y las que vienen primero */
   var VS = { v: {}, t: 0, va: false };
   function sigueSedes() {
     if (VS.va || Date.now() - VS.t < 55000 || document.visibilityState !== 'visible') return; VS.va = true; VS.t = Date.now(); var ses = SES, L = S.sedes.slice(0, 6).map(id), an = JSON.stringify(VS.v), N = {};
@@ -318,7 +318,7 @@
     var c = S.cobroEfectivo; if (!c) return '';
     return '<section class="cd avi" style="margin-top:20px">' + ICO('efe', 'me') + '<div><b>Pago en efectivo, ' + B(c.total) + '</b><p>' + (c.dia ? 'Pidió que pasemos el ' + fd(c.dia).toLowerCase() + (c.horario ? ', ' + esc(c.horario.toLowerCase()) : '') + '. ' : '') + (c.respuesta ? 'ECOVSA respondió: ' + esc(c.respuesta) : 'Cobros le confirma la visita.') + '</p></div><div class="bs">' + ES(c.respuesta ? 'Respondido' : 'Por confirmar', c.respuesta ? '' : 'i') + BT('Ver', 'verSolicitud(' + q(c.folio) + ')', 'mi') + '</div></section>';
   }
-  /* 3.203 · formas de pago de quien no es corporativo: las que ya puede usar y las que vienen (Yappy y tarjeta), que no se pueden tocar hasta encenderlas en el servidor */
+  /* 3.204 · formas de pago de quien no es corporativo: las que ya puede usar y las que vienen (Yappy y tarjeta), que no se pueden tocar hasta encenderlas en el servidor */
   function formas() {
     var g = S.pagos; if (nivel() !== 'micro' || !g) return ''; var hay = abiertas().length;
     var L = [['baj', 'ACH o depósito', 'Transfiera y suba su comprobante', 'comprobante()', 1]].concat(g.efectivo ? [['efe', 'Efectivo', S.cobroEfectivo ? 'Ya pidió que pasemos a cobrar' : 'Pasamos por su local a cobrar', S.cobroEfectivo ? '' : 'Efectivo.abre()', 1]] : [], [['cel', 'Yappy', 'Pague desde su celular', S.yappy && w.Yap ? 'Yap.abre()' : '', S.yappy && w.Yap], ['pag', 'Tarjeta de crédito', 'Pague con su tarjeta', '', 0]]);
@@ -448,7 +448,7 @@
     var c = document.querySelector('[data-sc]'); if (c) { c.scrollTop = sc; c.onscroll = function () { E.scT = c.scrollTop; }; }
     if (!nueva && foco && $(foco) && document.activeElement !== $(foco)) { $(foco).focus({ preventScroll: true }); }
   }
-  /* 3.203 · Documentos se actualiza en su sitio: solo cambia lo que cambió. No se rehace la página, no parpadea y no se cierra el calendario del aparato. */
+  /* 3.204 · Documentos se actualiza en su sitio: solo cambia lo que cambió. No se rehace la página, no parpadea y no se cierra el calendario del aparato. */
   function llave(n) { return n.nodeType === 1 ? n.nodeName + '|' + (n.id || n.getAttribute('for') || '') : String(n.nodeType); }
   function iguala(a, b) {
     if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
@@ -517,7 +517,7 @@
     recibo: function (i) { elige('rec', i); }, certI: function (i) { E.cer = certs()[i].id; if (!enSitio()) pintar(); hoja(); }, facI: function (i) { elige('fac', facL()[i].factura); },
     cert: function (i) { E.cer = i; ir('certificados'); }, fact: function (n) { E.fac = n; E.vf = 'hojas'; ir('facturas'); if (innerWidth < 761) hoja(); },
     recS: function (i) { PR.prepararVista104(); PR.seleccion = [i]; E.rec = 0; PR.consulta = null; PR.datos = null; PR.filas = []; ir('recibos'); },
-    per: function (v) { if (PR.exportando) return; var hm = S.hoy.slice(0, 7), m = v === 'ant' ? P2.mas(hm + '-01', -1).slice(0, 7) : hm; E.rd = E.ra = ''; PR.modo = v === 'rango' || v === 'todo' ? v : 'mes'; if (v === 'rango') return pintar(); if (v === 'todo') return consulta(P2.mas(S.hoy, -3650), S.hoy); PR.mes = m; consulta(m + '-01', finMes(m)); },   /* 3.203 · «Todos»: los últimos diez años, lo más que consulta el servidor por vez */
+    per: function (v) { if (PR.exportando) return; var hm = S.hoy.slice(0, 7), m = v === 'ant' ? P2.mas(hm + '-01', -1).slice(0, 7) : hm; E.rd = E.ra = ''; PR.modo = v === 'rango' || v === 'todo' ? v : 'mes'; if (v === 'rango') return pintar(); if (v === 'todo') return consulta(P2.mas(S.hoy, -3650), S.hoy); PR.mes = m; consulta(m + '-01', finMes(m)); },   /* 3.204 · «Todos»: los últimos diez años, lo más que consulta el servidor por vez */
     otra: function () { consulta(PR.desde, PR.hasta); },
     rf: function (k, v) { E[k] = v; },   /* 3.196 · las fechas se guardan mientras se eligen; se consulta con el botón, para no redibujar con el calendario abierto */
     rango: function () { var a = $('z-d').value, b = $('z-a').value; if (!a || !b || a < '2015-01-01') { toast('Complete las dos fechas.'); return; } if (a > b) { toast('La fecha «Desde» va antes que «Hasta».'); return; } if (b > S.hoy) { toast('«Hasta» no puede pasar de hoy.'); return; } PR.modo = 'rango'; consulta(a, b); },

@@ -26,14 +26,14 @@ P.aplicar=function(e){if(e)e.preventDefault();if(P.vuelo||P.exportando)return fa
  var error=!ids.length?'Seleccione al menos una sede.':!C.fecha(desde)||!C.fecha(hasta)||desde>hasta?'Seleccione un rango de fechas válido.':'';
  if(error){document.getElementById('r102-error').textContent=error;return false;}P.seleccion=ids;P.modo=modo;P.mes=mes;P.desde=desde;P.hasta=hasta;P.buscar({consulta3102:'recibos',sedes:ids,desde,hasta});return false;
 };
-/* 3.203 · la sesión o la vista de ECOVSA terminó mientras miraba los recibos: se dice así, no como una falla de la consulta. */
+/* 3.204 · la sesión o la vista de ECOVSA terminó mientras miraba los recibos: se dice así, no como una falla de la consulta. */
 function termino(r){P.reset();if(VISTA){vistaFin(r.error);return;}SES='';ls('ptl_ses','');S=null;if(w.entrarConAviso)entrarConAviso(r.error||'');else entrar();}
-/* 3.203 · «Todos»: se pidió desde muy atrás; el período queda desde el primer recibo que existe. */
+/* 3.204 · «Todos»: se pidió desde muy atrás; el período queda desde el primer recibo que existe. */
 function recorta(){var d=P.datos,u=P.filas[P.filas.length-1];if(!d||!u||!C.fecha(u.fecha)||u.fecha<=d.desde)return;
  var dia=function(x){return Date.parse(x+'T12:00:00Z')/864e5;},txt=function(n){return new Date(n*864e5).toISOString().slice(0,10);},a=dia(u.fecha),n=Math.round(a-dia(d.desde)),largo=Math.round(dia(d.hasta)-a)+1;
  d.desde=d.resumen.desde=u.fecha;d.resumen.curva=d.resumen.curva.slice(n).map(function(x,i){return [i+1,x[1]];});
  if(d.anterior){d.anterior.desde=txt(a-largo);d.anterior.hasta=txt(a-1);d.anterior.curva=d.resumen.curva.map(function(x){return [x[0],0];});}}
-/* 3.203 · si se cambia de fechas antes de que llegue la respuesta, vale lo último que se tocó. */
+/* 3.204 · si se cambia de fechas antes de que llegue la respuesta, vale lo último que se tocó. */
 P.buscar=async function(q){var sesion=SES,version=P.version,turno=P.turno=(P.turno||0)+1,vale=()=>P.version===version&&P.turno===turno;P.vuelo=true;P.error='';P.consulta=q;P.filas=[];P.datos=null;pintar();
  try{var offset=0,firma='';do{var anterior=offset,r=await llamar('api_ptlInicio',sesion,Object.assign({},q,{offset,firma}));if(SES!==sesion||!vale())return;if(r&&r.salir){termino(r);return;}if(!r||!r.ok)throw Error((r&&r.error)||'No se pudo consultar.');if(!Array.isArray(r.recibos)||typeof r.total!=='number'||!r.firma)throw Error('El servidor aún no tiene la actualización de recibos.');if(!P.datos)P.datos=r;firma=r.firma;P.filas=P.filas.concat(r.recibos);offset=r.siguiente;if(offset!==null&&(!Number.isInteger(offset)||offset<=anterior||offset>P.datos.total))throw Error('Respuesta de paginación inválida.');if(V==='recibos')pintar();}while(offset!==null);
  if(P.filas.length!==P.datos.total)throw Error('La consulta quedó incompleta. Vuelva a aplicar los filtros.');if(q.todo)recorta();
