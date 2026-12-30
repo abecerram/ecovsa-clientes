@@ -481,7 +481,7 @@ body{min-width:320px}
 .r-next.p44-rec{border-left-color:#c99a48;background:#fffcf6}.r-next.p44-prog{border-left-color:#9db3d4}.r-next.p44-conf{border-left-color:var(--ok)}.p44-ex{color:#5b4a1f!important}
 </style>
 <link rel="stylesheet" href="facturas-hojas.css?v=3172">
-<link rel="stylesheet" href="portal-cielo.css?v=3">
+<link rel="stylesheet" href="portal-cielo.css?v=4">
 </head>
 <body>
 <div id="app"><div id="espera" style="position:fixed;inset:0;background:#0f2a57"></div></div>
@@ -778,7 +778,7 @@ function pintar(){
   var t=$('tabs'); if(t){ t.scrollLeft=tb; var cur=t.querySelector('[aria-current]'); if(cur){ var l=cur.offsetLeft, r=l+cur.offsetWidth; if(l<t.scrollLeft) t.scrollLeft=l-8; else if(r>t.scrollLeft+t.clientWidth) t.scrollLeft=r-t.clientWidth+8; } }
 }
 /* un solo oyente para el menú, las pestañas y los botones «Ver todas» */
-document.addEventListener('click',function(e){ var b=e.target.closest('#app [data-v]'); if(!b||b.disabled) return; ir(b.getAttribute('data-v')); });
+document.addEventListener('click',function(e){ var b=e.target.closest('#app [data-v]'); if(!b||b.disabled||b.classList.contains('z-app')) return;   /* 3.211 · la página completa lleva data-v para sus colores: tocar un espacio cualquiera no es un botón del menú */ ir(b.getAttribute('data-v')); });
 function avisoCuenta(){
   var c=S.cuenta, n=nivel();
   var ayuda=S.ayuda?'':'<button class="btn sm" onclick="ayudaPago()">Necesito ayuda con mi pago</button>';
@@ -3215,7 +3215,7 @@ window.pintar=function(){
 <script src="yappy.js?v=1"></script>
 <script src="facturas-hojas.js?v=3187"></script>
 <script src="pagos-efectivo.js?v=3204"></script>
-<script src="portal-cielo.js?v=4"></script>
+<script src="portal-cielo.js?v=5"></script>
 <script src="portal-mejoras.js?v=1"></script>
 </body>
 </html>

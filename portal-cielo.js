@@ -115,11 +115,13 @@
 
   /* ── hojas ── */
   function pp(d) { return '<div class="pp"><div class="c"><img src="ecovsa-letras-azul.png" alt="ECOVSA"><span>' + d.k + '</span></div><p class="t">' + d.g + '</p><p class="s">' + d.s + '</p><div class="rs">' + d.r.map(function (x) { return '<div class="r"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div><p class="tx2">' + d.x + '</p><div class="fo"><span class="fi">' + d.f + '</span><img src="ecovsa-emblema.png" alt=""></div>' + (d.z ? '<span class="sello">' + d.z + '</span>' : '') + '</div>'; }
+  /* 3.211 · el certificado de servicio de verdad, en pequeño; al tocarlo se abre completo */
+  function mini(c) { return '<div class="cmi"><iframe src="' + esc(doc(c.url) + '&mini=1') + '" title="Certificado de servicio de ' + c.s + '" loading="lazy" tabindex="-1" scrolling="no"></iframe><a href="' + esc(doc(c.url)) + '" target="_blank" rel="noopener" aria-label="Abrir el certificado completo"></a></div>'; }
   /* lista a la izquierda y hoja a la derecha */
   function visor(L, sel, fn, mas, foto) {
     var d = L[sel]; if (!d) return '';
     return '<div class="dc"><div class="lad"><section class="cd dl"><div class="sc" data-sc>' + L.map(function (x, i) { return (x.gu ? '<p class="gu gl">' + x.gu + '</p>' : '') + '<button type="button" onclick="CZ.' + fn + '(' + i + ')" aria-pressed="' + (i === sel) + '">' + ICO(x.cie ? 'can' : x.i || 'doc', x.cie || x.p ? 'am' : x.ik || 'me') + '<span><b>' + x.n + '</b><small>' + x.b + '</small></span>' + (x.q || '') + '</button>'; }).join('') + '</div></section>' + (mas || '') + '</div><section class="cd vi" data-hoja>' +
-      (d.cie ? '<div class="cie">' + pp(d) + '<div>' + ICO('can', 'am') + '<b>Se libera al pagar el periodo</b>' + (suc() ? '<p class="mu">Lo paga su oficina principal.</p>' : BT('Ver pagos', "ir('facturas')", 'p')) + '</div></div>' : pp(d)) + (d.bs ? '<div class="bs">' + d.bs + '</div>' : '') + (foto || '') + '</section></div>';
+      (d.cie ? '<div class="cie">' + pp(d) + '<div>' + ICO('can', 'am') + '<b>Se libera al pagar el periodo</b>' + (suc() ? '<p class="mu">Lo paga su oficina principal.</p>' : BT('Ver pagos', "ir('facturas')", 'p')) + '</div></div>' : d.serv && d.url ? mini(d) : pp(d)) + (d.bs ? '<div class="bs">' + d.bs + '</div>' : '') + (foto || '') + '</section></div>';
   }
   function vacio(t, x, b) { return '<section class="cd vac">' + EMB() + '<h2>' + t + '</h2><p class="mu">' + x + '</p>' + (b || '') + '</section>'; }
 
@@ -294,14 +296,19 @@
   }
   function sub() { return V === 'recibos' || V === 'certificados' ? SEG('sub', [['recibos', 'Recibos de visita'], ['certificados', 'Certificados']], V) : ''; }
   function porEmitir() { return '<section class="cd avi" style="margin-bottom:20px">' + ICO('doc', 'ci') + '<div><b>Su certificado de servicio está por emitirse</b><p>Le avisamos cuando esté disponible.</p></div><div class="bs">' + BT('Consultar a ECOVSA', "saAbrir('docs','cert')", 'mi') + '</div></section>'; }
-  /* cliente nuevo: todavía no tiene recibos, pero su certificado de servicio ya está a la vista (uno por sede, o uno solo si es de la cuenta) */
+  /* los certificados de servicio de todas las sedes de la persona, cada uno en pequeño: uno por sede, o uno solo si es de la cuenta. Si a una sede le falta, se dice cuál */
   function servNuevo() {
-    var L = certs().filter(function (c) { return c.serv; });
-    return L.length ? L.map(function (c) { return '<section class="cd avi" style="margin-bottom:20px">' + ICO('doc', 'me') + '<div><b>Certificado de servicio</b><p>' + c.s + '. ' + c.b + '.</p></div><div class="bs">' + c.bs + '</div></section>'; }).join('') : porEmitir();
+    var S0 = S, F = w.P53 && P53.adm() ? P53.full() : S, L; S = F; try { L = certs().filter(function (c) { return c.serv; }); } finally { S = S0; }
+    var cta = (F.servicio || []).some(function (c) { return c.tipo === 'cuenta'; }), fal = !L.length || cta || corp() ? [] : F.sedes.filter(function (s) { return !F.servicio.some(function (c) { return c.establecimiento === s.nombre; }); });
+    if (!L.length) return porEmitir();
+    return '<div class="cms">' + L.map(function (c, i) { return '<section class="cd cmt">' + (i < 4 && c.url ? mini(c) : '') + '<div><b>Certificado de servicio</b><p>' + c.s + '</p><p>' + c.b + '</p><div class="bs">' + LI('Ver y descargar', c.url, 'p', 'ojo') + '</div></div></section>'; }).join('') + fal.map(function (s) { return '<section class="cd cmt"><div class="cmi no">' + I('doc', 34) + '</div><div><b>Certificado de servicio</b><p>' + esc(s.nombre) + '</p><p>Está por emitirse. Le avisamos cuando esté disponible.</p><div class="bs">' + BT('Consultar a ECOVSA', "saAbrir('docs','cert')", 'mi') + '</div></div></section>'; }).join('') + '</div>';
   }
+  /* quien administra varias clínicas ve arriba todos sus certificados de servicio; abajo, los de tratamiento de la sede elegida */
+  function varClin() { return !!(w.P53 && P53.adm()); }
+  function listaC() { var L = certs(); return varClin() ? L.filter(function (c) { return !c.serv; }) : L; }
   function certificados() {
-    var L = certs(), i = Math.max(0, L.findIndex(function (c) { return c.id === E.cer; })), hay = L.some(function (c) { return c.serv; });
-    return '<div class="hd ba">' + sub() + BT('Para el inspector', 'CZ.inspector()', '', 'cel') + '</div>' + (hay ? '' : porEmitir()) + (L.length ? visor(L, i, 'certI') : vacio('Todavía no hay certificados', 'Se emiten por periodo y quedan guardados aquí.'));
+    var L = listaC(), i = Math.max(0, L.findIndex(function (c) { return c.id === E.cer; })), v = varClin(), hay = L.some(function (c) { return c.serv; });
+    return '<div class="hd ba">' + sub() + BT('Para el inspector', 'CZ.inspector()', '', 'cel') + '</div>' + (v ? servNuevo() + '<div class="hd ba"><h2>Tratamiento y disposición' + (S.sedes.length === 1 ? ', ' + esc(nm(S.sedes[0])) : '') + '</h2></div>' : hay ? '' : porEmitir()) + (L.length ? visor(L, i, 'certI') : vacio('Todavía no hay certificados' + (v ? ' de tratamiento' : ''), 'Se emiten por periodo y quedan guardados aquí.'));
   }
 
   /* ── pagos ── */
@@ -528,7 +535,7 @@
     dia: function (d) { var K = P2.K2S; K.dia = d; if (K.vista === 'mes' && d.slice(0, 7) !== K.mes) K.mes = d.slice(0, 7); pintar(); },
     cal: function (v) { var K = P2.K2S; K.vista = v; if (v === 'mes') K.mes = (K.dia || S.hoy).slice(0, 7); else K.wk = P2.lun(K.dia || S.hoy); pintar(); },
     mueve: function (n) { var K = P2.K2S; if (K.vista === 'mes') { var d = dt(K.mes + '-01'); d.setMonth(d.getMonth() + n); K.mes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); } else K.wk = P2.mas(K.wk, 7 * n); K.dia = ''; pintar(); },
-    recibo: function (i) { elige('rec', i); }, certI: function (i) { E.cer = certs()[i].id; if (!enSitio()) pintar(); hoja(); }, facI: function (i) { elige('fac', facL()[i].factura); },
+    recibo: function (i) { elige('rec', i); }, certI: function (i) { E.cer = listaC()[i].id; if (!enSitio()) pintar(); hoja(); }, facI: function (i) { elige('fac', facL()[i].factura); },
     cert: function (i) { E.cer = i; ir('certificados'); }, fact: function (n) { E.fac = n; E.vf = 'hojas'; ir('facturas'); if (innerWidth < 761) hoja(); },
     recS: function (i) { PR.prepararVista104(); PR.seleccion = [i]; E.rec = 0; PR.consulta = null; PR.datos = null; PR.filas = []; ir('recibos'); },
     per: function (v) { if (PR.exportando) return; var hm = S.hoy.slice(0, 7), m = v === 'ant' ? P2.mas(hm + '-01', -1).slice(0, 7) : hm; E.rd = E.ra = ''; PR.modo = v === 'rango' || v === 'todo' ? v : 'mes'; if (v === 'rango') return pintar(); if (v === 'todo') return consulta(P2.mas(S.hoy, -3650), S.hoy); PR.mes = m; consulta(m + '-01', finMes(m)); },   /* 3.204 · «Todos»: los últimos diez años, lo más que consulta el servidor por vez */
