@@ -1560,7 +1560,7 @@ function verSolicitud(fo){
   var p=S.pedidos.find(function(x){ return x.folio===fo; }); if(!p) return;
   var rec=p.tipo==='recoleccion', resp=p.respuesta||(rec?p.nota:'');
   modal('<h2>Solicitud '+esc(p.folio||'')+'</h2><span class="tag '+(p.cerrada?'t-ok':p.respuesta?'t-warn':'t-info')+'">'+esc(p.estado)+'</span>'+
-    '<div class="r-detailgrid"><div><span>Servicio</span><strong>'+esc(p.item||(rec?'Recolección de desechos peligrosos':p.resumen||''))+'</strong></div><div><span>Tipo</span><strong>'+esc(p.tipoSol||(rec?'Recolección adicional':p.tipo==='certificado'?'Certificado':'Solicitud'))+'</strong></div>'+
+    '<div class="r-detailgrid"><div><span>Servicio</span><strong>'+esc((p.item==='Facturas y pagos'&&p.resumen?p.resumen.split(' · ')[0]:p.item)||(rec?'Recolección de desechos peligrosos':p.resumen||''))+'</strong></div><div><span>Tipo</span><strong>'+esc(p.tipoSol||(rec?'Recolección adicional':p.tipo==='certificado'?'Certificado':'Solicitud'))+'</strong></div>'+
     '<div><span>Fecha preferida</span><strong>'+(p.fechaPref?f(p.fechaPref):'Sin preferencia')+'</strong></div><div><span>Horario</span><strong>'+esc(p.horario||'Por coordinar')+'</strong></div>'+(p.sede?'<div><span>Sede</span><strong>'+esc(p.sede)+'</strong></div>':'')+'<div><span>Enviada</span><strong>'+(p.fecha?f(p.fecha):'—')+'</strong></div></div>'+
     (!rec&&p.nota?'<p style="white-space:pre-wrap">'+esc(p.nota)+'</p>':'')+
     (resp?'<div class="aviso info"><div class="tx"><b>Respuesta de ECOVSA'+(p.respondidaEn?' · '+f(p.respondidaEn):'')+'</b><p style="margin:6px 0 0;white-space:pre-wrap">'+esc(resp)+'</p></div></div>':'<div class="r-cp">'+(p.cerrada?'Esta solicitud ya fue atendida.':'Recibida. ECOVSA revisará su mensaje para coordinar la atención.')+'</div>')+
@@ -2913,30 +2913,33 @@ window.nqUnirOk=function(){
 
 /* ═════ 3 · NUEVA SOLICITUD POR TEMA ═════ */
 var GRUPOS=[['servicio','Un servicio','Recolección o fumigación, en una o varias sucursales'],['insumos','Bolsas o envases','Van con su próxima visita'],
-  ['pagos','Facturas y pagos','Una duda, su estado de cuenta o un comprobante'],['docs','Certificados y documentos','Su certificado o papeles para el MINSA'],
+  ['pagos','Facturas y pagos','Una duda, pedir una factura, un comprobante o escribirle a Cobros'],['docs','Certificados y documentos','Su certificado o papeles para el MINSA'],
   ['asesoria','Asesoría','Capacitación, normas o una inspección'],['otro','Otra cosa','Cuéntenos con sus palabras']];
 var QUIEN={ pagos:'Le responde nuestro equipo de facturación, normalmente el mismo día hábil.', docs:'Le responde nuestro equipo en 1 día hábil.', asesoria:'Le contacta nuestro equipo de asesoría para coordinar.', otro:'Nuestro equipo lo lee y se lo pasa a quien corresponde.' };
 var Z={};
 function temas(){ return '<div class="sa-g">'+GRUPOS.map(function(g){ return '<button type="button" class="sa-t" onclick="saAbrir(\''+g[0]+'\')"><i>'+svg51(g[0])+'</i><span><b>'+g[1]+'</b><small>'+g[2]+'</small></span></button>'; }).join('')+'</div>'; }
 window.saMenu=function(){ modal('<div class="qn"><h2>¿En qué le ayudamos?</h2><p class="qn-n">Elija el tema y le mostramos solo lo que corresponde.</p>'+temas()+'<div class="pie"><button class="btn" type="button" onclick="cerrarModal()">Cerrar</button></div></div>'); };
 window.saAbrir=function(k,pre){
-  Z={ k:k, op:pre||'', fac:[], suc:'', nota:'', canal:'whatsapp' };
+  Z={ k:k, op:pre||'', fac:[], suc:'', nota:'', correo:'', canal:'whatsapp' };
   if(k==='servicio'){ cerrarModal(); return queNecesita(); }
   if(k==='insumos'){ cerrarModal(); return pedirInsumos(); }
   saPintar();
 };
 function cab(k){ var g=GRUPOS.find(function(x){ return x[0]===k; }); return '<div class="sa-h"><i>'+svg51(k,20)+'</i><h2>'+g[1]+'</h2></div>'; }
 function opciones(L){ return L.map(function(o){ return '<label class="sa-o'+(Z.op===o[0]?' on':'')+'"><input type="radio" name="sa-op"'+(Z.op===o[0]?' checked':'')+' onchange="saOp(\''+o[0]+'\')"><span><b>'+o[1]+'</b>'+(o[2]?'<small>'+o[2]+'</small>':'')+'</span></label>'; }).join(''); }
-function notaC(ph){ return '<div class="campo"><label for="sa-n">'+(Z.k==='otro'?'Cuéntenos qué necesita':'Cuéntenos más · opcional')+'</label><textarea id="sa-n" rows="3" maxlength="500" oninput="saNota(this.value)" placeholder="'+ph+'">'+esc(Z.nota)+'</textarea></div>'; }
+function notaC(ph){ return '<div class="campo"><label for="sa-n">'+(Z.k==='otro'?'Cuéntenos qué necesita':Z.op==='mensaje'?'Su mensaje':'Cuéntenos más · opcional')+'</label><textarea id="sa-n" rows="3" maxlength="500" oninput="saNota(this.value)" placeholder="'+ph+'">'+esc(Z.nota)+'</textarea></div>'; }
+/* 3.213 · a qué correo se la mandan */
+function correoC(){ return '<div class="campo"><label for="sa-c">¿A qué correo se '+(Z.op==='estado'?'lo':'la')+' enviamos? · opcional</label><input id="sa-c" type="email" inputmode="email" autocomplete="email" maxlength="120" oninput="saCorreo(this.value)" placeholder="Si lo deja vacío, va al correo de su cuenta" value="'+esc(Z.correo)+'"></div>'; }
 function canal(){ return '<label class="qn-l">¿Cómo prefiere que le contactemos?</label><div class="sa-cs">'+[['whatsapp','WhatsApp'],['llamada','Llamada'],['correo','Correo'],['portal','Aquí en el portal']].map(function(c){ return '<button type="button" class="'+(Z.canal===c[0]?'on':'')+'" onclick="saCanal(\''+c[0]+'\')">'+c[1]+'</button>'; }).join('')+'</div>'; }
 function sucSel(){ return S.sedes.length>1?'<div class="campo"><label for="sa-s">¿Para qué sucursal?</label><select id="sa-s" onchange="saSuc(this.value)"><option value="">Todas / no aplica</option>'+S.sedes.map(function(s){ return '<option value="'+esc(s.clienteId)+'"'+(Z.suc===s.clienteId?' selected':'')+'>'+esc(qnSuc(s))+'</option>'; }).join('')+'</select></div>':''; }
 function saPintar(){
   var k=Z.k, h='<div class="qn">';
   if(k==='pagos'){
     var F=(S.facturas||[]), pend=F.filter(function(x){ return x.saldo>0.009; }), pag=F.filter(function(x){ return x.saldo<=0.009; }).slice(0,2);
-    h+=cab('pagos')+'<p class="qn-n">¿Qué necesita?</p>'+opciones([['duda','Tengo una duda con una factura','Un monto, un cargo o un dato que no cuadra'],['estado','Quiero mi estado de cuenta','Le enviamos el detalle de lo pagado y lo pendiente'],['pague','Ya pagué: subir el comprobante','Foto o PDF de su transferencia'],['dias','Necesito más días o pagar en partes','Lo conversamos sin compromiso']]);
-    if(Z.op==='duda') h+='<label class="qn-l">¿Cuál factura?</label>'+(F.length?pend.concat(pag).map(function(x){ var on=Z.fac.indexOf(x.factura)>=0; return '<label class="sa-o'+(on?' on':'')+'"><input type="checkbox"'+(on?' checked':'')+' onchange="saFac(\''+esc(x.factura)+'\',this.checked)"><span><b>'+mesDe(x.fecha)+' · N.º '+esc(nFac(x.factura))+'</b><small>'+(x.saldo>0.009?'Por pagar ':'Pagada · total ')+B(x.saldo>0.009?x.saldo:x.total)+'</small></span></label>'; }).join(''):'<p class="qn-n">No hay facturas en su cuenta todavía.</p>')+notaC('Ej. La factura de octubre trae dos visitas y solo tuvimos una.');
-    if(Z.op==='estado'||Z.op==='dias') h+=notaC(Z.op==='dias'?'Ej. Podemos pagar la mitad el 15 y el resto el 30.':'Ej. Lo necesito para nuestra auditoría.');
+    h+=cab('pagos')+'<p class="qn-n">¿Qué necesita?</p>'+opciones([['duda','Tengo una duda con una factura','Un monto, un cargo o un dato que no cuadra'],['factura','Quiero una factura','Se la enviamos a su correo'],['estado','Quiero mi estado de cuenta','Le enviamos el detalle de lo pagado y lo pendiente'],['pague','Ya pagué: subir el comprobante','Foto o PDF de su transferencia'],['dias','Necesito más días o pagar en partes','Lo conversamos sin compromiso'],['mensaje','Escribirle a Cobros','Cualquier otra cosa sobre su cuenta']]);
+    if(Z.op==='duda'||Z.op==='factura') h+='<label class="qn-l">¿Cuál factura?</label>'+(F.length?(Z.op==='factura'?F.slice(0,12):pend.concat(pag)).map(function(x){ var on=Z.fac.indexOf(x.factura)>=0; return '<label class="sa-o'+(on?' on':'')+'"><input type="checkbox"'+(on?' checked':'')+' onchange="saFac(\''+esc(x.factura)+'\',this.checked)"><span><b>'+mesDe(x.fecha)+' · N.º '+esc(nFac(x.factura))+'</b><small>'+(x.saldo>0.009?'Por pagar ':'Pagada · total ')+B(x.saldo>0.009?x.saldo:x.total)+'</small></span></label>'; }).join(''):'<p class="qn-n">'+(Z.op==='factura'?'Díganos abajo de qué mes es.':'No hay facturas en su cuenta todavía.')+'</p>')+(Z.op==='factura'?correoC():'')+notaC(Z.op==='factura'?(F.length?'¿Es otra? Díganos de qué mes.':'Ej. La de noviembre.'):'Ej. La factura de octubre trae dos visitas y solo tuvimos una.');
+    if(Z.op==='mensaje') h+=notaC('Ej. Cambiamos de contador. ¿A quién le avisamos?');
+    if(Z.op==='estado'||Z.op==='dias') h+=(Z.op==='estado'?correoC():'')+notaC(Z.op==='dias'?'Ej. Podemos pagar la mitad el 15 y el resto el 30.':'Ej. Lo necesito para nuestra auditoría.');
   } else if(k==='docs'){
     h+=cab('docs')+'<p class="qn-n">¿Qué documento necesita?</p>'+opciones([['cert','Mi certificado de servicio','El vigente, para el MINSA o su auditor'],['minsa','Papeles para una inspección del MINSA','Lo que suelen pedir: certificado, recibos, plan de manejo'],['otrodoc','Otro documento','']])+
       (Z.op==='cert'&&(S.servicio||[]).length?'<div class="sa-who">Su certificado vigente ya está en <a href="#" onclick="cerrarModal();ir(\'certificados\');return false">Certificados</a>. Si necesita otro, pídalo aquí.</div>':'')+
@@ -2952,6 +2955,7 @@ function saPintar(){
 }
 window.saOp=function(o){ Z.op=o; saPintar(); };
 window.saNota=function(v){ Z.nota=v; };
+window.saCorreo=function(v){ Z.correo=v; };
 window.saCanal=function(c){ Z.canal=c; saPintar(); };
 window.saSuc=function(v){ Z.suc=v; };
 window.saFac=function(f,v){ Z.fac=Z.fac.filter(function(x){ return x!==f; }); if(v) Z.fac.push(f); saPintar(); };
@@ -2963,8 +2967,12 @@ window.saEnviar=function(){
     if(Z.op==='pague'){ cerrarModal(); return comprobante(); }
     if(Z.op==='dias'){ cerrarModal(); return ayudaPago(); }
     if(Z.op==='duda'&&(S.facturas||[]).length&&!Z.fac.length) return e('Marque la factura.');
-    t=Z.op==='duda'?'Duda con la factura '+Z.fac.map(function(x){ return 'N.º '+nFac(x); }).join(', '):'Pide su estado de cuenta';
-    d.item='Facturas y pagos'; d.tipo='Consulta sobre mi factura o pago';
+    if(Z.op==='factura'&&!Z.fac.length&&n.length<3) return e((S.facturas||[]).length?'Marque la factura o díganos de qué mes es.':'Díganos de qué mes es.');
+    if(Z.op==='mensaje'&&n.length<3) return e('Escriba su mensaje.');
+    var co=/^(factura|estado)$/.test(Z.op)?Z.correo.trim():''; if(co&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(co)) return e('Revise el correo.');
+    var fs=Z.op==='duda'||Z.op==='factura'?Z.fac:[], nf=fs.map(function(x){ return 'N.º '+nFac(x); }).join(', ');
+    t=Z.op==='duda'?'Duda con '+(nf?'la factura '+nf:'una factura'):Z.op==='factura'?'Pide '+(nf?'la factura '+nf:'una factura'):Z.op==='mensaje'?'Mensaje a Cobros':'Pide su estado de cuenta';
+    d.item='Facturas y pagos'; d.tipo='Consulta sobre mi factura o pago'; d.pide=Z.op; d.facturas=fs; d.correo=co;
   } else if(k==='docs'){
     if(!Z.op) return e('Elija qué documento necesita.');
     t={ cert:'Certificado de servicio', minsa:'Papeles para una inspección del MINSA', otrodoc:'Otro documento' }[Z.op];
@@ -2978,7 +2986,7 @@ window.saEnviar=function(){
     if(n.length<3) return e('Cuéntenos qué necesita.');
     t='Consulta'; d.item='Otro servicio'; d.tipo='Consulta';
   }
-  d.nota=(t!=='Consulta'?t+'.':'')+(n?(t!=='Consulta'?' ':'')+n:'')+(k==='asesoria'||k==='otro'?' · Prefiere que le contacten por '+CANAL[Z.canal]+'.':'');
+  if(k==='pagos') d.nota=n; else d.nota=(t!=='Consulta'?t+'.':'')+(n?(t!=='Consulta'?' ':'')+n:'')+(k==='asesoria'||k==='otro'?' · Prefiere que le contacten por '+CANAL[Z.canal]+'.':'');
   var b=$('sa-env'); ocupado(b,true);
   llamar('api_ptlPedirServicio',SES,d).then(function(r){
     ocupado(b,false); if(!r||!r.ok){ e((r&&r.error)||'No se pudo enviar. Intente de nuevo.'); return; }
@@ -3215,7 +3223,7 @@ window.pintar=function(){
 <script src="yappy.js?v=1"></script>
 <script src="facturas-hojas.js?v=3187"></script>
 <script src="pagos-efectivo.js?v=3204"></script>
-<script src="portal-cielo.js?v=5"></script>
+<script src="portal-cielo.js?v=6"></script>
 <script src="portal-mejoras.js?v=1"></script>
 </body>
 </html>
