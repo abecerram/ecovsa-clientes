@@ -1645,15 +1645,17 @@ function sgPintarMapa(){
   var el=$('sg-mapa'), v=SG.v; if(!el||!v||!v.camion||!v.local) return;
   sgLeaflet(function(){
     if(!el.isConnected) return;
+    var ca=[v.camion.lat,v.camion.lng], lo=[v.local.lat,v.local.lng], ya=SG.mapa&&SG.mk&&SG.mapa.getContainer();
+    /* 3.205 · el mapa que ya se ve se conserva: solo se mueve el camión, no se vuelve a cargar */
+    if(ya&&(ya===el||ya.isConnected)){ if(ya!==el) el.parentNode.replaceChild(ya,el); SG.mk.lo.setLatLng(lo); SG.mk.ca.setLatLng(ca); if(!SG.mapa.getBounds().pad(-0.08).contains(ca)) SG.mapa.fitBounds([ca,lo],{ padding:[46,46], maxZoom:16 }); return; }
     if(SG.mapa){ try{ SG.mapa.remove(); }catch(e){} SG.mapa=null; }
     var m=L.map(el,{ zoomControl:false, attributionControl:true, scrollWheelZoom:false });
     if(window.G47) G47.envolver();   /* api 3.47: el fondo de Google */
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{ maxZoom:19, attribution:'© OpenStreetMap' }).addTo(m);
-    var ca=[v.camion.lat,v.camion.lng], lo=[v.local.lat,v.local.lng];
-    L.marker(lo,{ icon:L.divIcon({ className:'', html:'<div class="sg-pin">'+ic('casa',16)+'</div>', iconSize:[34,34], iconAnchor:[17,34] }) }).addTo(m).bindTooltip('Su local');
-    L.marker(ca,{ zIndexOffset:1000, icon:L.divIcon({ className:'', html:'<div class="sg-cam">'+ic('camion',17)+'</div>', iconSize:[38,38], iconAnchor:[19,19] }) }).addTo(m).bindTooltip('Vehículo de ECOVSA');
+    var mk={}; mk.lo=L.marker(lo,{ icon:L.divIcon({ className:'', html:'<div class="sg-pin">'+ic('casa',16)+'</div>', iconSize:[34,34], iconAnchor:[17,34] }) }).addTo(m).bindTooltip('Su local');
+    mk.ca=L.marker(ca,{ zIndexOffset:1000, icon:L.divIcon({ className:'', html:'<div class="sg-cam">'+ic('camion',17)+'</div>', iconSize:[38,38], iconAnchor:[19,19] }) }).addTo(m).bindTooltip('Vehículo de ECOVSA');
     m.fitBounds([ca,lo],{ padding:[46,46], maxZoom:16 });
-    SG.mapa=m;
+    SG.mapa=m; SG.mk=mk;
   });
 }
 proxima=(function(o){ return function(){ if(SG.v&&nivel()!=='corp') return sgTarjeta(); return o(); }; })(proxima);
@@ -3213,7 +3215,7 @@ window.pintar=function(){
 <script src="yappy.js?v=1"></script>
 <script src="facturas-hojas.js?v=3187"></script>
 <script src="pagos-efectivo.js?v=3204"></script>
-<script src="portal-cielo.js?v=3"></script>
+<script src="portal-cielo.js?v=4"></script>
 <script src="portal-mejoras.js?v=1"></script>
 </body>
 </html>

@@ -430,8 +430,9 @@
   function pastilla() { var p = document.querySelector('.z-pill'), b = document.querySelector('.z-nv [aria-current]'); if (p) { p.style.opacity = b ? 1 : 0; if (b) { p.style.width = b.offsetWidth + 'px'; p.style.transform = 'translateX(' + b.offsetLeft + 'px)'; } } }
   var RO = w.ResizeObserver ? new ResizeObserver(pastilla) : null;
 
-  function arma() {
-    var app = $('app'), viejo = $('main'); if (!S || !viejo || !VIS[V] || viejo.classList.contains('z-w')) return;
+  /* 3.205 · con «vivo» (la página que el cliente está viendo) lo nuevo se compara con lo que hay y solo cambia lo distinto */
+  function arma(vivo) {
+    var app = vivo || $('app'), viejo = $('main'); if (!S || !viejo || !VIS[V] || viejo.classList.contains('z-w')) return false;
     var k = V + '|' + (CORP.site || ''), nueva = E.v !== k, piAnt = E.pill, foco = document.activeElement && document.activeElement.id, sc = E.scT || 0;
     if (nueva) { sc = 0; if (E.v.split('|')[0] !== V) { E.ab = ''; } } E.v = k;
     var cont; try { cont = VIS[V](); } catch (e) { if (w.console) console.error(e); cont = null; }
@@ -439,29 +440,42 @@
     var caja = document.createElement('div'); caja.innerHTML = Z(NV);
     var hueco = caja.querySelector('[data-viejo]'), pz = hueco && viejo.querySelector(hueco.dataset.viejo); if (pz) hueco.appendChild(pz);
     if (cont === null) { var m = document.createElement('div'); m.className = 'main zv'; while (viejo.firstChild) m.appendChild(viejo.firstChild); caja.querySelector('.z-con').appendChild(m); }   // si algo falla, se ve la pantalla de siempre
-    app.classList.add('zz'); app.textContent = ''; while (caja.firstChild) app.appendChild(caja.firstChild);
-    if (hueco) { hueco.className = 'zv z-viejo'; if (P2.SG.mapa) try { P2.SG.mapa.invalidateSize(); } catch (e) {} }
-    var pl0 = document.querySelector('.z-pill'); if (pl0 && piAnt) { pl0.style.transition = 'none'; pl0.style.width = piAnt[0]; pl0.style.transform = piAnt[1]; void pl0.offsetWidth; pl0.style.transition = ''; }
+    if (hueco) hueco.className = 'zv z-viejo';
+    app.classList.add('zz');
+    if (vivo) {
+      var mv = app.querySelector('#main'), nm0 = caja.querySelector('#main');
+      if (nueva) { E.nt = Date.now(); if (mv) mv.textContent = ''; } else if (Date.now() - (E.nt || 0) < 700) nm0.classList.replace('z-qt', 'z-nace');   // si llega un dato mientras la pantalla está entrando, termina de entrar
+      hijos(app, caja);
+    } else { E.nt = Date.now(); app.textContent = ''; while (caja.firstChild) app.appendChild(caja.firstChild); }
+    if (hueco) { if (P2.SG.mapa) try { P2.SG.mapa.invalidateSize(); } catch (e) {} }
+    var pl0 = app.querySelector('.z-pill'); if (pl0 && piAnt && !vivo) { pl0.style.transition = 'none'; pl0.style.width = piAnt[0]; pl0.style.transform = piAnt[1]; void pl0.offsetWidth; pl0.style.transition = ''; }
     pastilla(); if (pl0) E.pill = [pl0.style.width, pl0.style.transform];
     if (RO) { RO.disconnect(); [document.querySelector('.z-nv'), document.querySelector('.z-logo')].forEach(function (e) { if (e) RO.observe(e); }); }
-    var ln = document.querySelector('.z-ln'); if (nueva && ln && !qt) ln.classList.add('z-on');
-    var c = document.querySelector('[data-sc]'); if (c) { c.scrollTop = sc; c.onscroll = function () { E.scT = c.scrollTop; }; }
+    var ln = app.querySelector('.z-ln'); if (nueva && ln && !qt) { ln.classList.remove('z-on'); void ln.offsetWidth; ln.classList.add('z-on'); }
+    var c = app.querySelector('[data-sc]'); if (c) { if (c.scrollTop !== sc) c.scrollTop = sc; c.onscroll = function () { E.scT = c.scrollTop; }; }
     if (!nueva && foco && $(foco) && document.activeElement !== $(foco)) { $(foco).focus({ preventScroll: true }); }
+    return true;
   }
   /* 3.204 · Documentos se actualiza en su sitio: solo cambia lo que cambió. No se rehace la página, no parpadea y no se cierra el calendario del aparato. */
-  function llave(n) { return n.nodeType === 1 ? n.nodeName + '|' + (n.id || n.getAttribute('for') || '') : String(n.nodeType); }
-  function iguala(a, b) {
-    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
-    var usa = document.activeElement === a;
-    [].slice.call(a.attributes).forEach(function (x) { if (!b.hasAttribute(x.name)) a.removeAttribute(x.name); });
-    [].slice.call(b.attributes).forEach(function (x) { if (a.getAttribute(x.name) !== x.value && !(usa && x.name === 'value')) a.setAttribute(x.name, x.value); });
-    if (a.nodeName === 'INPUT') { if (!usa && /^date$/.test(a.type) && a.value !== b.value) a.value = b.value; return; }
+  function llave(n) { return n.nodeType === 1 ? n.nodeName + '|' + (n.id || n.getAttribute('for') || '') + (n.nodeName === 'INPUT' ? n.type : /^(SECTION|ARTICLE|DIV|UL|OL|FORM)$/.test(n.nodeName) ? n.classList[0] || '' : '') : String(n.nodeType); }
+  function hijos(a, b) {
     var o = a.firstChild, L = [].slice.call(b.childNodes), K = L.map(llave);
     L.forEach(function (n, i) {
       while (o && llave(o) !== K[i] && K.indexOf(llave(o), i) < 0) { var q0 = o.nextSibling; a.removeChild(o); o = q0; }
       if (o && llave(o) === K[i]) { var sg = o.nextSibling; iguala(o, n); o = sg; } else a.insertBefore(n, o);
     });
     while (o) { var s0 = o.nextSibling; a.removeChild(o); o = s0; }
+  }
+  function iguala(a, b) {
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    if (b.classList.contains('zv')) { a.parentNode.replaceChild(b, a); return; }   // trae partes con vida propia (el mapa): entra tal cual
+    if (a.isEqualNode(b)) return;
+    var usa = document.activeElement === a, va = a.getAttribute('value');
+    [].slice.call(a.attributes).forEach(function (x) { if (!b.hasAttribute(x.name) && !(x.name === 'style' && a.style.getPropertyValue('--x'))) a.removeAttribute(x.name); });
+    [].slice.call(b.attributes).forEach(function (x) { if (a.getAttribute(x.name) !== x.value && !(usa && x.name === 'value')) a.setAttribute(x.name, x.value); });
+    if (a.nodeName === 'INPUT') { if (!usa && a.value !== b.value && (a.type === 'date' || va !== b.getAttribute('value')) && !/^(checkbox|radio|file)$/.test(a.type)) a.value = b.value; return; }
+    hijos(a, b);
+    if (a.nodeName === 'SELECT' && a.value !== b.value) a.value = b.value;
   }
   function enSitio() {
     var c = document.querySelector('#main.z-w .z-con'); if (!S || !c || (V !== 'recibos' && V !== 'certificados') || E.v !== V + '|' + (CORP.site || '') || E.dat !== S || c.querySelector('.zv')) return false;
@@ -575,7 +589,15 @@
   var mo0 = w.modal; w.modal = modal = function (h) { var a = $('fondo'), t = a ? a.querySelector('.modal').scrollTop : 0, ya = !!a; mo0.apply(this, arguments); var b = $('fondo'); if (b && ya) { b.classList.add('ya'); b.querySelector('.modal').scrollTop = t; } };
 
   var pi0 = w.pintar;
-  w.pintar = pintar = function () { if (V === 'recibos' && enSitio()) return; var r = pi0.apply(this, arguments); if (S) { document.documentElement.classList.add('cielo'); arma(); E.dat = S; } return r; };
+  w.pintar = pintar = function () {
+    if (V === 'recibos' && enSitio()) return;
+    var vivo = $('app'), t = null, bien = false, r; if (!S || !vivo || !vivo.querySelector('#main.z-w')) vivo = null;
+    /* 3.205 · las capas de siempre dibujan aparte, sin tocar lo que el cliente está viendo; al final solo se pasa lo que cambió */
+    if (vivo) { t = document.createElement('div'); t.id = 'app'; t.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:0;overflow:hidden;visibility:hidden'; vivo.parentNode.insertBefore(t, vivo); }
+    try { r = pi0.apply(this, arguments); if (S) { document.documentElement.classList.add('cielo'); bien = arma(vivo); E.dat = S; } }
+    finally { if (vivo) { if (!bien && t.firstChild) { vivo.textContent = ''; while (t.firstChild) vivo.appendChild(t.firstChild); } t.remove(); } }
+    return r;
+  };
   document.addEventListener('pointermove', function (e) { if (qt || e.pointerType !== 'mouse' || !e.target.closest) return; var c = e.target.closest('.z-cd,.z-viz,.z-aur'); if (!c) return; var r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px'); }, { passive: true });
   document.documentElement.classList.add('cielo');
   cielo(); if (S && $('main')) pintar();
