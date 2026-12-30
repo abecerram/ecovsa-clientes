@@ -866,7 +866,7 @@ html.cielo .tyc-chk+.tyc-chk{margin-top:10px}
 .z-fp{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1px solid var(--li);border-radius:16px;background:#fff;text-align:left;font:inherit;color:inherit}.z-fp>span:nth-child(2){flex:1;min-width:0}.z-fp b{display:block;font-weight:650}.z-fp small{display:block;font-size:14px}
 button.z-fp{cursor:pointer;transition:border-color .25s,box-shadow .25s}button.z-fp:hover{border-color:#8fd46a;box-shadow:0 6px 18px #14306b14}.z-fp.z-no{border-style:dashed;background:#ffffff80}.z-fp.z-no b{font-weight:600}
 @media (max-width:760px){.z-fps{grid-template-columns:minmax(0,1fr)}}
-/* 3.209 · certificado de servicio en pequeño */
+/* 3.211 · certificado de servicio en pequeño */
 .z-cmi{position:relative;width:100%;max-width:460px;aspect-ratio:816/1056;background:#fff;border-radius:4px;overflow:hidden;box-shadow:0 1px 2px #0d193214,0 20px 44px -18px #0d193247}
 .z-cmi iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}.z-cmi a{position:absolute;inset:0;border-radius:inherit}.z-cmi a:focus-visible{outline:3px solid #14306b;outline-offset:-3px}
 .z-cms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px;margin-bottom:20px}

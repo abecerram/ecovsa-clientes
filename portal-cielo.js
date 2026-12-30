@@ -115,7 +115,7 @@
 
   /* ── hojas ── */
   function pp(d) { return '<div class="pp"><div class="c"><img src="ecovsa-letras-azul.png" alt="ECOVSA"><span>' + d.k + '</span></div><p class="t">' + d.g + '</p><p class="s">' + d.s + '</p><div class="rs">' + d.r.map(function (x) { return '<div class="r"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</div><p class="tx2">' + d.x + '</p><div class="fo"><span class="fi">' + d.f + '</span><img src="ecovsa-emblema.png" alt=""></div>' + (d.z ? '<span class="sello">' + d.z + '</span>' : '') + '</div>'; }
-  /* 3.209 · el certificado de servicio de verdad, en pequeño; al tocarlo se abre completo */
+  /* 3.211 · el certificado de servicio de verdad, en pequeño; al tocarlo se abre completo */
   function mini(c) { return '<div class="cmi"><iframe src="' + esc(doc(c.url) + '&mini=1') + '" title="Certificado de servicio de ' + c.s + '" loading="lazy" tabindex="-1" scrolling="no"></iframe><a href="' + esc(doc(c.url)) + '" target="_blank" rel="noopener" aria-label="Abrir el certificado completo"></a></div>'; }
   /* lista a la izquierda y hoja a la derecha */
   function visor(L, sel, fn, mas, foto) {
