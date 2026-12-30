@@ -6,11 +6,12 @@
   function dt(s) { return new Date(s + 'T12:00:00'); }
   function mas(s, n) { var d = dt(s); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function dia(s) { var d = dt(s); return D[d.getDay()] + ' ' + d.getDate() + ' de ' + MESL[d.getMonth()]; }
-  function puede() { return !!(S && S.pagos && S.pagos.efectivo && !S.cobroEfectivo && !VISTA && abiertas().length); }
+  function puede() { return !!(S && S.pagos && S.pagos.efectivo && !S.cobroEfectivo && abiertas().length); }
   function pasan(d) { return dt(d).getDay() && (S.efectivoNo || []).indexOf(d) < 0; }   // de lunes a sábado, sin feriados
   function dias() { var L = [], d = S.hoy; while (L.length < 6) { d = mas(d, 1); if (pasan(d)) L.push(d); } return L; }
   function clave(x) { return x.factura + '|' + x.fecha; }
   function abre(n) {
+    if (VISTA) { toast('Es la vista de ECOVSA, solo para mirar. El cliente sí puede pedirlo desde aquí.'); return; }
     if (S.cobroEfectivo) { toast('Ya tenemos su pedido de pago en efectivo (' + S.cobroEfectivo.folio + ').'); return; }
     if (!puede()) { toast('El pago en efectivo no está disponible para su cuenta.'); return; }
     var P = abiertas(), L = dias(), hay = P.some(function (x) { return x.factura === n; });
