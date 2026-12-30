@@ -1,7 +1,7 @@
 (function(w){'use strict';var C=w.Portal3102Common,P=w.Portal3102={datos:null,filas:[],vuelo:false,exportando:false,consulta:null,error:'',seleccion:null,modo:'mes',mes:'',desde:'',hasta:'',vistaURL:''};
 var style102=document.createElement('style');style102.textContent='[id^="r102-"][hidden],[id^="pp102-"][hidden]{display:none!important}';document.head.appendChild(style102);
 function hoy(){return S.hoy||new Date().toISOString().slice(0,10);}
-P.reset=function(){P.datos=null;P.filas=[];P.consulta=null;P.mes='';P.error='';P.vuelo=false;P.version=(P.version||0)+1;P.nonce=(P.nonce||0)+1;if(P.vistaURL)URL.revokeObjectURL(P.vistaURL);P.vistaURL='';};
+P.reset=function(){P.datos=null;P.filas=[];P.consulta=null;P.mes='';P.modo='mes';P.error='';P.vuelo=false;P.version=(P.version||0)+1;P.nonce=(P.nonce||0)+1;if(P.vistaURL)URL.revokeObjectURL(P.vistaURL);P.vistaURL='';};
 function semilla(){var permisos=S.sedes.map(s=>String(s.clienteId)).sort().join('|');if(P.sesion!==SES||P.permisos!==permisos){P.reset();P.sesion=SES;P.permisos=permisos;}if(!P.mes){P.mes=hoy().slice(0,7);P.desde=P.mes+'-01';P.hasta=hoy();P.seleccion=S.sedes.map(s=>String(s.clienteId));}}
 P.prepararVista104=semilla;
 function fmt(n){return new Intl.NumberFormat('es-PA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);}
@@ -26,10 +26,18 @@ P.aplicar=function(e){if(e)e.preventDefault();if(P.vuelo||P.exportando)return fa
  var error=!ids.length?'Seleccione al menos una sede.':!C.fecha(desde)||!C.fecha(hasta)||desde>hasta?'Seleccione un rango de fechas válido.':'';
  if(error){document.getElementById('r102-error').textContent=error;return false;}P.seleccion=ids;P.modo=modo;P.mes=mes;P.desde=desde;P.hasta=hasta;P.buscar({consulta3102:'recibos',sedes:ids,desde,hasta});return false;
 };
-P.buscar=async function(q){if(P.vuelo)return;var sesion=SES,version=P.version;P.vuelo=true;P.error='';P.consulta=q;P.filas=[];P.datos=null;pintar();
- try{var offset=0,firma='';do{var anterior=offset,r=await llamar('api_ptlInicio',sesion,Object.assign({},q,{offset,firma}));if(SES!==sesion||P.version!==version)return;if(!r||!r.ok)throw Error((r&&r.error)||'No se pudo consultar.');if(!Array.isArray(r.recibos)||typeof r.total!=='number'||!r.firma)throw Error('El servidor aún no tiene la actualización de recibos.');if(!P.datos)P.datos=r;firma=r.firma;P.filas=P.filas.concat(r.recibos);offset=r.siguiente;if(offset!==null&&(!Number.isInteger(offset)||offset<=anterior||offset>P.datos.total))throw Error('Respuesta de paginación inválida.');if(V==='recibos')pintar();}while(offset!==null);
- if(P.filas.length!==P.datos.total)throw Error('La consulta quedó incompleta. Vuelva a aplicar los filtros.');
- }catch(e){if(P.version===version){P.error=e.message;P.datos=null;P.filas=[];}}finally{if(P.version===version){P.vuelo=false;if(V==='recibos'&&SES===sesion)pintar();}}
+/* 3.204 · la sesión o la vista de ECOVSA terminó mientras miraba los recibos: se dice así, no como una falla de la consulta. */
+function termino(r){P.reset();if(VISTA){vistaFin(r.error);return;}SES='';ls('ptl_ses','');S=null;if(w.entrarConAviso)entrarConAviso(r.error||'');else entrar();}
+/* 3.204 · «Todos»: se pidió desde muy atrás; el período queda desde el primer recibo que existe. */
+function recorta(){var d=P.datos,u=P.filas[P.filas.length-1];if(!d||!u||!C.fecha(u.fecha)||u.fecha<=d.desde)return;
+ var dia=function(x){return Date.parse(x+'T12:00:00Z')/864e5;},txt=function(n){return new Date(n*864e5).toISOString().slice(0,10);},a=dia(u.fecha),n=Math.round(a-dia(d.desde)),largo=Math.round(dia(d.hasta)-a)+1;
+ d.desde=d.resumen.desde=u.fecha;d.resumen.curva=d.resumen.curva.slice(n).map(function(x,i){return [i+1,x[1]];});
+ if(d.anterior){d.anterior.desde=txt(a-largo);d.anterior.hasta=txt(a-1);d.anterior.curva=d.resumen.curva.map(function(x){return [x[0],0];});}}
+/* 3.204 · si se cambia de fechas antes de que llegue la respuesta, vale lo último que se tocó. */
+P.buscar=async function(q){var sesion=SES,version=P.version,turno=P.turno=(P.turno||0)+1,vale=()=>P.version===version&&P.turno===turno;P.vuelo=true;P.error='';P.consulta=q;P.filas=[];P.datos=null;pintar();
+ try{var offset=0,firma='';do{var anterior=offset,r=await llamar('api_ptlInicio',sesion,Object.assign({},q,{offset,firma}));if(SES!==sesion||!vale())return;if(r&&r.salir){termino(r);return;}if(!r||!r.ok)throw Error((r&&r.error)||'No se pudo consultar.');if(!Array.isArray(r.recibos)||typeof r.total!=='number'||!r.firma)throw Error('El servidor aún no tiene la actualización de recibos.');if(!P.datos)P.datos=r;firma=r.firma;P.filas=P.filas.concat(r.recibos);offset=r.siguiente;if(offset!==null&&(!Number.isInteger(offset)||offset<=anterior||offset>P.datos.total))throw Error('Respuesta de paginación inválida.');if(V==='recibos')pintar();}while(offset!==null);
+ if(P.filas.length!==P.datos.total)throw Error('La consulta quedó incompleta. Vuelva a aplicar los filtros.');if(q.todo)recorta();
+ }catch(e){if(vale()){P.error=e.message;P.datos=null;P.filas=[];}}finally{if(vale()){P.vuelo=false;if(V==='recibos'&&SES===sesion)pintar();}}
 };
 P.librerias=async function(){await C.cargar('jspdf3102.min.js',()=>!!w.jspdf);await C.cargar('portal3102-pdf.js?v=3103',()=>!!w.RecibosPDF3102);};
 P.pdf=async function(r){await P.librerias();var u=new URL(doc(r.url),location.href),clave=u.searchParams.get('k');if(!r.recibo||!clave)throw Error('El recibo '+(r.recibo||'sin número')+' no tiene enlace de consulta válido.');var detalle=await llamar('api_obtenerDetalleRecibo',r.recibo,clave,'');if(!detalle||!detalle.ok||!detalle.datos)throw Error((detalle&&detalle.error)||'No se pudo leer '+r.recibo);if(String(detalle.datos.recibo)!==String(r.recibo))throw Error('El recibo recibido no coincide con la solicitud.');return RecibosPDF3102.crear(detalle.datos,detalle.empresa||P.datos.empresa);};
