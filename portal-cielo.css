@@ -853,3 +853,11 @@ html.cielo .tyc-chk+.tyc-chk{margin-top:10px}
 .hoja.z-ins2 .z-b{display:flex;width:100%;min-height:50px;margin:0 0 8px;font-size:15.5px}.hoja.z-ins2 #hj-n{border-color:transparent;background:none}.hoja.z-ins2 .z-pe{font-size:13.5px}
 @media (min-width:600px){.hoja.z-ins2{border-radius:28px;margin-bottom:24px}}
 @media (prefers-reduced-motion:reduce){.z-icel i,.z-iap,.hoja .z-ipa li{animation:none}}
+/* 3.203 · recuadro con la próxima visita de cada clínica */
+.z-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0 20px}
+.z-dos article{display:flex;flex-direction:column;padding:18px 20px;border-radius:16px;background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff38}
+.z-dos .z-cl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.z-dos .z-cl b{font-size:16px;font-weight:680;color:#fff}
+.z-viz .z-dos h2{font-size:23px;margin:12px 0 4px}.z-dos article>p{color:#e6f2f4}.z-dos .z-bs{margin-top:auto;padding-top:14px}
+.z-cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 16px}.z-cnt p{color:#e6f2f4;font-size:14px;line-height:1.3}.z-cnt b{display:block;font-size:26px;font-weight:680;color:#fff}
+.z-lis{list-style:none;margin:0 0 22px;padding:0}.z-lis li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #ffffff33}.z-lis li>b{font-weight:650;overflow-wrap:anywhere}
+@media (max-width:760px){.z-lis li{grid-template-columns:78px minmax(0,1fr)}.z-lis li .z-pil{grid-column:2;justify-self:start}}

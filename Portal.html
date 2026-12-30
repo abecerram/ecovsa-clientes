@@ -481,7 +481,7 @@ body{min-width:320px}
 .r-next.p44-rec{border-left-color:#c99a48;background:#fffcf6}.r-next.p44-prog{border-left-color:#9db3d4}.r-next.p44-conf{border-left-color:var(--ok)}.p44-ex{color:#5b4a1f!important}
 </style>
 <link rel="stylesheet" href="facturas-hojas.css?v=3172">
-<link rel="stylesheet" href="portal-cielo.css?v=2">
+<link rel="stylesheet" href="portal-cielo.css?v=3">
 </head>
 <body>
 <div id="app"><div id="espera" style="position:fixed;inset:0;background:#0f2a57"></div></div>
@@ -642,7 +642,7 @@ var EV_INST=null; window.addEventListener('beforeinstallprompt',function(e){ e.p
 function instalada(){ try{ return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){ return false; } }
 function esCel(){ try{ return matchMedia('(max-width: 820px)').matches||/android|iphone|ipad|ipod/i.test(navigator.userAgent); }catch(e){ return false; } }
 function tocaHoja(){
-  if(HOJA_YA||instalada()||!esCel()) return false;
+  if(VISTA||HOJA_YA||instalada()||!esCel()) return false;   // 3.203 · en la vista de ECOVSA nunca, aunque la respuesta llegue antes de cargar el resto
   if(RECIEN) return true;
   var no=Number(ls('ptl_ins_no'))||0; return Date.now()-no>7*864e5;
 }
@@ -3207,13 +3207,13 @@ window.pintar=function(){
 
 </script>
 <script src="portal3102-common.js?v=3102"></script>
-<script src="portal3102-portal.js?v=3105"></script>
+<script src="portal3102-portal.js?v=3203"></script>
 <script src="portal3104-recibos.js?v=3105"></script>
 <link rel="stylesheet" href="yappy.css?v=1">
 <script src="yappy.js?v=1"></script>
 <script src="facturas-hojas.js?v=3187"></script>
 <script src="pagos-efectivo.js?v=1"></script>
-<script src="portal-cielo.js?v=2"></script>
+<script src="portal-cielo.js?v=3"></script>
 <script src="portal-mejoras.js?v=1"></script>
 </body>
 </html>

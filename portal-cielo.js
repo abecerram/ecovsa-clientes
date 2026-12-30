@@ -59,15 +59,15 @@
     });
     return L.sort(function (a, b) { return a.f < b.f ? -1 : a.f > b.f ? 1 : (b.c - a.c) || (a.t === 'fum') - (b.t === 'fum'); });
   }
-  function prox() { return viene().filter(function (x) { return x.t === 'rec'; })[0]; }
+  function prox(i) { return viene().filter(function (x) { return x.t === 'rec' && (!i || x.s === i); })[0]; }
   function cambiar(x) { if (x && x.p) return (x.p.confirmada ? 'nqPedirCambio(' : 'nqCambiar(') + q(x.p.grupo) + ')'; return "solicitar('Cambio de fecha','" + (x && x.t === 'fum' ? 'Fumigación y control de plagas' : 'Desechos peligrosos') + "'" + (x && varias() ? ',' + q(x.s) : '') + ')'; }
 
   /* ── la tarjeta de la próxima visita ── */
-  function modelo(gr) {
-    var x = prox(), v = !corp() && P2.SG.v, de = varias() && x ? nm(sede(x.s)) : '', m = { a: 0, p: -1, bs: '' };
+  function modelo(gr, i) {
+    var x = prox(i), v = i ? VS.v[i] : !corp() && P2.SG.v, de = !i && varias() && x ? nm(sede(x.s)) : '', m = { a: 0, p: -1, bs: '' };
     var esc1 = BT('Escribir a ECOVSA', "saAbrir('otro')", gr ? 'bl' : 'vd');
     if (v) {
-      var r = P2.sgRango(v).replace(' – ', ' y '), fal = v.faltan ? (v.faltan === 1 ? 'Falta 1 parada' : 'Faltan ' + v.faltan + ' paradas') + ' antes de su local' : '', seg = gr && V === 'seguimiento' ? '' : BT('Ver seguimiento', "ir('seguimiento')", 'bl');
+      var r = P2.sgRango(v).replace(' – ', ' y '), fal = v.faltan ? (v.faltan === 1 ? 'Falta 1 parada' : 'Faltan ' + v.faltan + ' paradas') + ' antes de su local' : '', seg = gr && V === 'seguimiento' ? '' : BT('Ver seguimiento', (i ? 'sede53(' + q(i) + ');' : '') + "ir('seguimiento')", 'bl');
       m.sale = v.salio ? 'Salió a las ' + nb(P2.h12(v.salio)) : 'Ya salió'; if (v.llegada || v.estado === 'hecha' && v.desde) m.lle = 'Llegó a las ' + nb(P2.h12(v.llegada || v.desde)); m.bs = seg + esc1; m.p = 0;
       if (v.estado === 'hecha') { m.pil = 'Hecha'; m.t = 'Ya pasamos por su local'; m.s = kg(v.kg || 0) + ' kg recolectados' + (v.desde ? ', de ' + nb(P2.h12(v.desde)) + ' a ' + nb(P2.h12(v.hasta)) : '.'); m.p = 3; m.bs = (v.url ? LI('Ver recibo', v.url, 'bl') : '') + BT('Pedir otra visita', 'queNecesita()', 'vd'); }
       else if (v.estado === 'norecolectada') { m.pil = 'Por coordinar'; m.t = 'Hoy no se pudo hacer la recolección'; m.s = 'Nuestro equipo se comunica con usted para coordinar la visita.'; m.bs = BT('Escribir a ECOVSA', "saAbrir('otro')", 'bl') + BT('Pedir otra fecha', 'queNecesita(\'recoleccion\')', 'vd'); }
@@ -77,7 +77,7 @@
       return m;
     }
     if (!x) {
-      if (esNuevo()) { var ab = P2.solAbierta(/Primera recolección|Programar visita/); m.pil = 'Comience aquí'; m.t = 'Coordinemos su primera recolección'; m.s = ab ? 'Ya recibimos su solicitud ' + esc(ab.folio) + '. Le confirmamos la fecha por aquí.' : 'Su cuenta está lista. Díganos qué día necesita la visita.'; m.bs = ab ? BT('Ver mi solicitud', 'verSolicitud(' + q(ab.folio) + ')', 'bl') : BT('Pedir la primera visita', "solicitar('Primera recolección','Desechos peligrosos')", 'bl'); }
+      if (i ? !S.recibos.some(function (r) { return r.sede === sede(i).nombre; }) : esNuevo()) { var ab = !i && P2.solAbierta(/Primera recolección|Programar visita/); m.pil = 'Comience aquí'; m.t = 'Coordinemos su primera recolección'; m.s = ab ? 'Ya recibimos su solicitud ' + esc(ab.folio) + '. Le confirmamos la fecha por aquí.' : 'Su cuenta está lista. Díganos qué día necesita la visita.'; m.bs = ab ? BT('Ver mi solicitud', 'verSolicitud(' + q(ab.folio) + ')', 'bl') : BT('Pedir la primera visita', "solicitar('Primera recolección','Desechos peligrosos'" + (i ? ',' + q(i) : '') + ')', 'bl'); }
       else { m.pil = 'Por confirmar'; m.t = 'Su próxima fecha está por confirmar'; m.s = 'Logística se la confirma. También puede pedir una visita.'; m.bs = BT('Pedir una visita', 'queNecesita()', 'bl') + (gr ? '' : BT('Ver calendario', "ir('calendario')", 'vd')); }
       return m;
     }
@@ -87,7 +87,28 @@
     m.bs = BT(x.c && !x.p ? 'Pedir otra fecha' : 'Cambiar la fecha', cambiar(x), 'bl') + (gr ? BT('Pedir otra visita', 'queNecesita()', 'vd') : BT('Ver calendario', "ir('calendario')", 'vd'));
     return m;
   }
+  /* 3.203 · con varias sedes, el recuadro dice la próxima visita de cada una, con su nombre. Hasta 4 caben una por una; un corporativo o quien tiene más ve el resumen y las que vienen primero */
+  var VS = { v: {}, t: 0, va: false };
+  function sigueSedes() {
+    if (VS.va || Date.now() - VS.t < 55000 || document.visibilityState !== 'visible') return; VS.va = true; VS.t = Date.now(); var ses = SES, L = S.sedes.slice(0, 6).map(id), an = JSON.stringify(VS.v), N = {};
+    Promise.all(L.map(function (i) { return llamar('api_ptlSeguimiento', SES, i).then(function (r) { N[i] = r && r.ok ? r.visita || null : VS.v[i] || null; }, function () { N[i] = VS.v[i] || null; }); })).then(function () { VS.va = false; if (ses !== SES || !S) return; VS.v = N; if (JSON.stringify(N) !== an && V === 'inicio' && porClinica()) pintar(); });
+  }
+  function porClinica() { return S && V === 'inicio' && varias() && !pausa() && !(corp() && E.sc); }
+  function pocas() { return !corp() && S.sedes.length <= 4; }
+  setInterval(function () { if (porClinica() && pocas()) sigueSedes(); }, 20000);
+  function visitas() {
+    var CAB = '<section class="viz clis" data-paso="viz"><i class="lz a"></i><i class="lz b2"></i>', FIN = '</section>';
+    if (pocas()) {
+      setTimeout(function () { if (porClinica()) sigueSedes(); }, 0);
+      return CAB + '<div class="vz1"><p>Próximas visitas</p></div><div class="dos">' + S.sedes.map(function (s) { var m = modelo(0, id(s)), b = /^<(button|a)\b[\s\S]*?<\/\1>/.exec(m.bs); return '<article class="' + (m.va ? 'va' : '') + '"><p class="cl"><b>' + esc(nm(s)) + '</b><span class="pil">' + m.pil + '</span></p><h2>' + m.t + '</h2><p>' + m.s + '</p>' + (b ? '<div class="bs">' + b[0] + '</div>' : '') + '</article>'; }).join('') + '</div><div class="bs">' + BT('Ver calendario', "ir('calendario')", 'vd') + BT('Pedir otra visita', 'queNecesita()', 'vd') + '</div>' + FIN;
+    }
+    var R = viene().filter(function (x) { return x.t === 'rec'; }), N = {}, P = R.filter(function (x) { return N[x.s] ? false : (N[x.s] = x); }), hoy = P.filter(function (x) { return x.f === S.hoy; }).length, sem = P2.mas(S.hoy, 6), u = P[0], prim = u ? P.filter(function (x) { return x.f === u.f; }).length : 0, sin = S.sedes.length - P.length;
+    return CAB + '<div class="vz1"><p>Próximas visitas a sus ' + S.sedes.length + ' sedes</p><h2>' + (!u ? 'Sus próximas fechas están por confirmar' : hoy ? 'Hoy visitamos ' + pl(hoy, 'sede', 'sedes') : fd(u.f)) + '</h2><p>' + (!u ? 'Logística se las confirma. También puede pedir una visita.' : hoy ? 'Abajo ve cuáles son y las que siguen.' : 'Es la próxima fecha: ' + pl(prim, 'sede', 'sedes') + ' ese día.') + '</p></div>' +
+      (u ? '<div class="cnt"><p><b>' + P.filter(function (x) { return x.f <= sem; }).length + '</b>en los próximos 7 días</p><p><b>' + P.filter(function (x) { return !x.c; }).length + '</b>con fecha por confirmar</p><p><b>' + sin + '</b>sin fecha todavía</p></div><ul class="lis">' + P.slice(0, 5).map(function (x) { return '<li><span>' + (x.f === S.hoy ? 'Hoy' : corto(x.f)) + '</span><b>' + esc(nm(sede(x.s))) + '</b><span class="pil">' + (x.c ? 'Confirmada' : 'Por confirmar') + '</span></li>'; }).join('') + '</ul>' : '') +
+      '<div class="bs">' + BT(P.length > 5 ? 'Ver las ' + P.length + ' en el calendario' : 'Ver calendario', "ir('calendario')", 'bl') + BT('Pedir otra visita', 'queNecesita()', 'vd') + '</div>' + FIN;
+  }
   function visita(gr) {
+    if (!gr && porClinica()) return visitas();
     var m = modelo(gr), L = [['ok', 'Confirmada', m.p >= 0 ? 'Día acordado' : 'Pendiente'], ['cam', 'En camino', m.p >= 1 ? m.sale || 'Ya salió' : 'El día de su visita'], ['casa', 'En su local', m.lle || 'Pesaje y firma'], ['doc', 'Recibo', 'Queda en Documentos']];
     return '<section class="viz ' + (m.va ? 'va ' : '') + (gr ? 'gr' : '') + '" data-paso="viz"><i class="lz a"></i><i class="lz b2"></i><div class="vz1"><p>' + (!corp() && P2.SG.v ? 'Su visita de hoy' : 'Próxima visita') + (m.de ? ' en ' + esc(m.de) : '') + '<span class="pil">' + m.pil + '</span></p><h2>' + m.t + '</h2><p>' + m.s + '</p></div><ol class="cam">' + L.map(function (x, i) { return '<li class="' + (i <= m.p ? 'y' : '') + '"><i>' + I(x[0], 19) + '</i><b>' + x[1] + '</b><small>' + x[2] + '</small></li>'; }).join('') + '</ol><div class="bs">' + m.bs + '</div></section>';
   }
@@ -259,22 +280,28 @@
 
   /* ── recibos ── */
   function recibos() {
-    var P = PR, F = P.filas || [], hm = S.hoy.slice(0, 7), an = P2.mas(hm + '-01', -1).slice(0, 7), oc = P.vuelo || P.exportando, k = P.modo === 'rango' ? 'rango' : E.per === 'otro' ? 'otro' : P.mes === hm ? 'mes' : P.mes === an ? 'ant' : 'otro', ids = (P.seleccion || []).map(String), multi = S.sedes.length > 1, tot = P.datos ? P.datos.resumen.totales.kg : 0;
+    var P = PR, F = P.filas || [], hm = S.hoy.slice(0, 7), an = P2.mas(hm + '-01', -1).slice(0, 7), oc = P.vuelo || P.exportando, k = P.modo === 'rango' || P.modo === 'todo' ? P.modo : P.mes === an ? 'ant' : 'mes', ids = (P.seleccion || []).map(String), multi = S.sedes.length > 1, tot = P.datos ? P.datos.resumen.totales.kg : 0;
     if (E.rec >= F.length) E.rec = 0;
     var L = F.map(function (r) { return { n: 'Recibo ' + esc(r.recibo || 's/n'), b: (multi ? esc(cortoN(r.sede)) + ', ' : '') + (r.fecha ? f(r.fecha) : ''), q: '<small>' + kg(r.kg) + ' kg</small>', k: 'Recibo ' + esc(r.recibo || 's/n'), g: kg(r.kg) + ' kg recolectados', s: esc(r.sede), r: [['Fecha', r.fecha ? f(r.fecha) : '—'], ['Bolsas', r.bolsas || '—']].concat([['Bolsas rojas', r.kgBio], ['Punzocortantes', r.kgPunzo], ['Anatomopatológicos', r.kgAnatomo]].filter(function (x) { return x[1] > 0; }).map(function (x) { return [x[0], kg(x[1]) + ' kg']; })), x: 'Desechos retirados y pesados en el lugar.', f: 'Resumen de su recibo firmado' }; });
     var d = F[E.rec]; if (d) L[E.rec].bs = BT('Ver y descargar', 'Portal3102.previa(' + E.rec + ')', 'p', 'ojo', !d.recibo || P.exportando ? ' disabled' : '') + BT('Tengo una duda', "saAbrir('otro')");
     var cab = '<div class="hd ba">' + sub() + '<div class="bs">' + (!F.length && !P.vuelo ? '' : BT('Reporte', 'Portal3102.reporte()', '', 'doc', !P.datos || oc ? ' disabled' : '') + BT(P.exportando ? '<span>Preparando</span>' : 'Descargar ' + (F.length === 1 ? 'el recibo' : F.length + ' recibos'), 'Portal3102.zip()', 'p', 'baj', !F.length || oc ? ' disabled' : '')) + '</div></div>';
-    var fil = '<section class="cd filt">' + SEG('per', [['mes', mesN(hm)], ['ant', mesN(an)], ['otro', 'Otro mes'], ['rango', 'Rango']], k) + (k === 'otro' ? '<label for="z-m">Mes<input type="month" id="z-m" value="' + esc(P.mes) + '" max="' + hm + '" onchange="CZ.mesR(this.value)"></label>' : '') + (k === 'rango' ? '<label for="z-d">Desde<input type="date" id="z-d" value="' + esc(E.rd || P.desde) + '" max="' + esc(S.hoy) + '" oninput="CZ.rf(\'rd\',this.value)"></label><label for="z-a">Hasta<input type="date" id="z-a" value="' + esc(E.ra || P.hasta) + '" max="' + esc(S.hoy) + '" oninput="CZ.rf(\'ra\',this.value)"></label>' + BT(P.vuelo ? 'Consultando' : 'Ver recibos', 'CZ.rango()', 'p', '', oc ? ' disabled' : '') : '') +
+    var fil = '<section class="cd filt">' + SEG('per', [['mes', mesN(hm)], ['ant', mesN(an)], ['todo', 'Todos'], ['rango', 'Rango']], k) + (k === 'rango' ? '<label for="z-d">Desde<input type="date" id="z-d" value="' + esc(E.rd || (P.datos || P).desde) + '" max="' + esc(S.hoy) + '" oninput="CZ.rf(\'rd\',this.value)"></label><label for="z-a">Hasta<input type="date" id="z-a" value="' + esc(E.ra || (P.datos || P).hasta) + '" max="' + esc(S.hoy) + '" oninput="CZ.rf(\'ra\',this.value)"></label>' + BT('Ver recibos', 'CZ.rango()', 'p', '', P.exportando ? ' disabled' : '') : '') +
       (multi ? (S.sedes.length <= 6 || E.panel ? (S.sedes.length > 6 ? '<label class="bus" for="z-bs">' + I('bus', 18) + '<input id="z-bs" placeholder="Buscar sede" aria-label="Buscar sede" oninput="CZ.filS(this.value)"></label>' : '') + '<div class="chs' + (S.sedes.length > 6 ? ' mu2' : '') + '"><button type="button" onclick="CZ.rs(\'\')" aria-pressed="' + (ids.length === S.sedes.length) + '">Todas</button>' + S.sedes.map(function (s) { return '<button type="button" onclick="CZ.rs(' + q(id(s)) + ')" aria-pressed="' + (ids.length < S.sedes.length && ids.indexOf(id(s)) >= 0) + '">' + esc(nm(s)) + '</button>'; }).join('') + '</div>' : BT(ids.length === S.sedes.length ? 'Todas las sedes' : pl(ids.length, 'sede', 'sedes'), 'CZ.panel()', '', 'sed')) : '') + '<b class="tot">' + (P.vuelo ? 'Consultando' : kg(tot) + ' kg') + '</b><p id="r102-progreso" class="prg" role="status" aria-live="polite"></p></section>';
-    if (P.error) return cab + fil + vacio('No se pudo consultar', esc(P.error), BT('Volver a consultar', 'CZ.per(\'mes\')', 'p'));
+    if (P.error) return cab + fil + vacio('No se pudo consultar', esc(P.error), BT('Volver a consultar', 'CZ.otra()', 'p'));
     if (!P.datos && !F.length) return cab + fil + '<div class="sk"><i></i><i></i></div>';
-    if (!F.length) return cab + fil + (P.vuelo ? '<div class="sk"><i></i><i></i></div>' : esNuevo() ? vacio('Su primer recibo aparecerá aquí', 'Después de su primera visita verá el recibo y los kilos recolectados.', BT('Pedir la primera visita', "solicitar('Primera recolección','Desechos peligrosos')", 'p')) : vacio('No hay recibos en esas fechas', 'Pruebe con otro periodo' + (multi ? ' o con otra sede.' : '.')));
+    if (!F.length) return cab + fil + (P.vuelo ? '<div class="sk"><i></i><i></i></div>' : esNuevo() ? servNuevo() + vacio('Su primer recibo aparecerá aquí', 'Después de su primera visita verá el recibo y los kilos recolectados.', BT('Pedir la primera visita', "solicitar('Primera recolección','Desechos peligrosos')", 'p')) : vacio(k === 'todo' ? 'No hay recibos' : 'No hay recibos en esas fechas', 'Pruebe con otro periodo' + (multi ? ' o con otra sede.' : '.')));
     return cab + fil + visor(L, E.rec, 'recibo');
   }
   function sub() { return V === 'recibos' || V === 'certificados' ? SEG('sub', [['recibos', 'Recibos de visita'], ['certificados', 'Certificados']], V) : ''; }
+  function porEmitir() { return '<section class="cd avi" style="margin-bottom:20px">' + ICO('doc', 'ci') + '<div><b>Su certificado de servicio está por emitirse</b><p>Le avisamos cuando esté disponible.</p></div><div class="bs">' + BT('Consultar a ECOVSA', "saAbrir('docs','cert')", 'mi') + '</div></section>'; }
+  /* cliente nuevo: todavía no tiene recibos, pero su certificado de servicio ya está a la vista (uno por sede, o uno solo si es de la cuenta) */
+  function servNuevo() {
+    var L = certs().filter(function (c) { return c.serv; });
+    return L.length ? L.map(function (c) { return '<section class="cd avi" style="margin-bottom:20px">' + ICO('doc', 'me') + '<div><b>Certificado de servicio</b><p>' + c.s + '. ' + c.b + '.</p></div><div class="bs">' + c.bs + '</div></section>'; }).join('') : porEmitir();
+  }
   function certificados() {
     var L = certs(), i = Math.max(0, L.findIndex(function (c) { return c.id === E.cer; })), hay = L.some(function (c) { return c.serv; });
-    return '<div class="hd ba">' + sub() + BT('Para el inspector', 'CZ.inspector()', '', 'cel') + '</div>' + (hay ? '' : '<section class="cd avi" style="margin-bottom:20px">' + ICO('doc', 'ci') + '<div><b>Su certificado de servicio está por emitirse</b><p>Le avisamos cuando esté disponible.</p></div><div class="bs">' + BT('Consultar a ECOVSA', "saAbrir('docs','cert')", 'mi') + '</div></section>') + (L.length ? visor(L, i, 'certI') : vacio('Todavía no hay certificados', 'Se emiten por periodo y quedan guardados aquí.'));
+    return '<div class="hd ba">' + sub() + BT('Para el inspector', 'CZ.inspector()', '', 'cel') + '</div>' + (hay ? '' : porEmitir()) + (L.length ? visor(L, i, 'certI') : vacio('Todavía no hay certificados', 'Se emiten por periodo y quedan guardados aquí.'));
   }
 
   /* ── pagos ── */
@@ -415,6 +442,28 @@
     var c = document.querySelector('[data-sc]'); if (c) { c.scrollTop = sc; c.onscroll = function () { E.scT = c.scrollTop; }; }
     if (!nueva && foco && $(foco) && document.activeElement !== $(foco)) { $(foco).focus({ preventScroll: true }); }
   }
+  /* 3.203 · Documentos se actualiza en su sitio: solo cambia lo que cambió. No se rehace la página, no parpadea y no se cierra el calendario del aparato. */
+  function llave(n) { return n.nodeType === 1 ? n.nodeName + '|' + (n.id || n.getAttribute('for') || '') : String(n.nodeType); }
+  function iguala(a, b) {
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    var usa = document.activeElement === a;
+    [].slice.call(a.attributes).forEach(function (x) { if (!b.hasAttribute(x.name)) a.removeAttribute(x.name); });
+    [].slice.call(b.attributes).forEach(function (x) { if (a.getAttribute(x.name) !== x.value && !(usa && x.name === 'value')) a.setAttribute(x.name, x.value); });
+    if (a.nodeName === 'INPUT') { if (!usa && /^date$/.test(a.type) && a.value !== b.value) a.value = b.value; return; }
+    var o = a.firstChild, L = [].slice.call(b.childNodes), K = L.map(llave);
+    L.forEach(function (n, i) {
+      while (o && llave(o) !== K[i] && K.indexOf(llave(o), i) < 0) { var q0 = o.nextSibling; a.removeChild(o); o = q0; }
+      if (o && llave(o) === K[i]) { var sg = o.nextSibling; iguala(o, n); o = sg; } else a.insertBefore(n, o);
+    });
+    while (o) { var s0 = o.nextSibling; a.removeChild(o); o = s0; }
+  }
+  function enSitio() {
+    var c = document.querySelector('#main.z-w .z-con'); if (!S || !c || (V !== 'recibos' && V !== 'certificados') || E.v !== V + '|' + (CORP.site || '') || E.dat !== S || c.querySelector('.zv')) return false;
+    var h; try { if (V === 'recibos') { PR.prepararVista104(); if (!PR.consulta && !PR.vuelo) setTimeout(PR.inicial, 0); } h = VIS[V](); } catch (e) { if (w.console) console.error(e); return false; }
+    var n = c.cloneNode(false); n.innerHTML = Z(h); $('main').classList.remove('z-nace'); iguala(c, n);
+    var l = c.querySelector('[data-sc]'); if (l) { if (l.scrollTop !== (E.scT || 0)) l.scrollTop = E.scT || 0; l.onscroll = function () { E.scT = l.scrollTop; }; }
+    return true;
+  }
   addEventListener('resize', pastilla);
 
   /* ── ventanas propias ── */
@@ -447,9 +496,9 @@
   w.solicitar = function (t, sv, sd) { if (t === 'Cotización' && !/fumig/i.test(sv || '')) return cotiza(sv || 'Otro servicio'); return sol0.apply(this, arguments); };
 
   function rep() { E.scT = 0; pintar(); }
-  function consulta(d, h, ids) { if (PR.vuelo || PR.exportando) return; E.rec = 0; E.scT = 0; PR.desde = d; PR.hasta = h; if (ids) PR.seleccion = ids; PR.buscar({ consulta3102: 'recibos', sedes: PR.seleccion.slice(), desde: d, hasta: h }); }
+  function consulta(d, h, ids) { if (PR.exportando) return; E.rec = 0; E.scT = 0; PR.desde = d; PR.hasta = h; if (ids) PR.seleccion = ids; PR.buscar({ consulta3102: 'recibos', sedes: PR.seleccion.slice(), desde: d, hasta: h, todo: PR.modo === 'todo' }); }
   function finMes(m) { var u = m + '-' + String(new Date(Number(m.slice(0, 4)), Number(m.slice(5)), 0).getDate()).padStart(2, '0'); return m === S.hoy.slice(0, 7) ? S.hoy : u; }
-  function hoja() { var h = document.querySelector('[data-hoja]'); if (h) { var p = h.querySelector('.z-pp'); if (p) p.classList.add('z-cae'); if (innerWidth < 761) h.scrollIntoView({ block: 'start', behavior: qt ? 'auto' : 'smooth' }); } }
+  function hoja() { var h = document.querySelector('[data-hoja]'); if (h) { var p = h.querySelector('.z-pp'); if (p) { p.classList.remove('z-cae'); void p.offsetWidth; p.classList.add('z-cae'); } if (innerWidth < 761) h.scrollIntoView({ block: 'start', behavior: qt ? 'auto' : 'smooth' }); } }
   function elige(k, v) { E[k] = v; pintar(); hoja(); }
   w.CZ = {
     emblema: function () { return Z(EMB('arma anillo')); }, E: E,
@@ -459,11 +508,11 @@
     dia: function (d) { var K = P2.K2S; K.dia = d; if (K.vista === 'mes' && d.slice(0, 7) !== K.mes) K.mes = d.slice(0, 7); pintar(); },
     cal: function (v) { var K = P2.K2S; K.vista = v; if (v === 'mes') K.mes = (K.dia || S.hoy).slice(0, 7); else K.wk = P2.lun(K.dia || S.hoy); pintar(); },
     mueve: function (n) { var K = P2.K2S; if (K.vista === 'mes') { var d = dt(K.mes + '-01'); d.setMonth(d.getMonth() + n); K.mes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); } else K.wk = P2.mas(K.wk, 7 * n); K.dia = ''; pintar(); },
-    recibo: function (i) { elige('rec', i); }, certI: function (i) { elige('cer', certs()[i].id); }, facI: function (i) { elige('fac', facL()[i].factura); },
+    recibo: function (i) { elige('rec', i); }, certI: function (i) { E.cer = certs()[i].id; if (!enSitio()) pintar(); hoja(); }, facI: function (i) { elige('fac', facL()[i].factura); },
     cert: function (i) { E.cer = i; ir('certificados'); }, fact: function (n) { E.fac = n; E.vf = 'hojas'; ir('facturas'); if (innerWidth < 761) hoja(); },
     recS: function (i) { PR.prepararVista104(); PR.seleccion = [i]; E.rec = 0; PR.consulta = null; PR.datos = null; PR.filas = []; ir('recibos'); },
-    per: function (v) { var hm = S.hoy.slice(0, 7), m = v === 'ant' ? P2.mas(hm + '-01', -1).slice(0, 7) : hm; if (PR.vuelo || PR.exportando) return; E.per = v; E.rd = E.ra = ''; if (v === 'rango') { PR.modo = 'rango'; return pintar(); } PR.modo = 'mes'; if (v === 'otro') return pintar(); PR.mes = m; consulta(m + '-01', finMes(m)); },
-    mesR: function (m) { if (!/^\d{4}-\d{2}$/.test(m) || m < '2015-01' || m > S.hoy.slice(0, 7)) return; PR.modo = 'mes'; PR.mes = m; consulta(m + '-01', finMes(m)); },
+    per: function (v) { if (PR.exportando) return; var hm = S.hoy.slice(0, 7), m = v === 'ant' ? P2.mas(hm + '-01', -1).slice(0, 7) : hm; E.rd = E.ra = ''; PR.modo = v === 'rango' || v === 'todo' ? v : 'mes'; if (v === 'rango') return pintar(); if (v === 'todo') return consulta(P2.mas(S.hoy, -3650), S.hoy); PR.mes = m; consulta(m + '-01', finMes(m)); },   /* 3.203 · «Todos»: los últimos diez años, lo más que consulta el servidor por vez */
+    otra: function () { consulta(PR.desde, PR.hasta); },
     rf: function (k, v) { E[k] = v; },   /* 3.196 · las fechas se guardan mientras se eligen; se consulta con el botón, para no redibujar con el calendario abierto */
     rango: function () { var a = $('z-d').value, b = $('z-a').value; if (!a || !b || a < '2015-01-01') { toast('Complete las dos fechas.'); return; } if (a > b) { toast('La fecha «Desde» va antes que «Hasta».'); return; } if (b > S.hoy) { toast('«Hasta» no puede pasar de hoy.'); return; } PR.modo = 'rango'; consulta(a, b); },
     rs: function (i) { var T = S.sedes.map(id), A = (PR.seleccion || []).map(String), L = !i ? T : A.length === T.length ? [i] : A.indexOf(i) >= 0 ? A.filter(function (x) { return x !== i; }) : A.concat(i); consulta(PR.desde, PR.hasta, L.length ? L : T); },
@@ -520,7 +569,7 @@
   var mo0 = w.modal; w.modal = modal = function (h) { var a = $('fondo'), t = a ? a.querySelector('.modal').scrollTop : 0, ya = !!a; mo0.apply(this, arguments); var b = $('fondo'); if (b && ya) { b.classList.add('ya'); b.querySelector('.modal').scrollTop = t; } };
 
   var pi0 = w.pintar;
-  w.pintar = pintar = function () { var r = pi0.apply(this, arguments); if (S) { document.documentElement.classList.add('cielo'); arma(); } return r; };
+  w.pintar = pintar = function () { if (V === 'recibos' && enSitio()) return; var r = pi0.apply(this, arguments); if (S) { document.documentElement.classList.add('cielo'); arma(); E.dat = S; } return r; };
   document.addEventListener('pointermove', function (e) { if (qt || e.pointerType !== 'mouse' || !e.target.closest) return; var c = e.target.closest('.z-cd,.z-viz,.z-aur'); if (!c) return; var r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px'); }, { passive: true });
   document.documentElement.classList.add('cielo');
   cielo(); if (S && $('main')) pintar();
