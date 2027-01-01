@@ -398,5 +398,13 @@
     if (window.MutationObserver) new MutationObserver(function (L) { try { cambios(L); } catch (e) { console.warn('[esperas] ' + e.message); } }).observe(D.body, { childList: true, subtree: true, characterData: true });
   }
   window.ECOESPERAS = { archivo: archivo, revisa: function (n) { recorre(n || D.body); }, liviana: LIV };
-  if (D.body && D.readyState !== 'loading') vigila(); else D.addEventListener('DOMContentLoaded', vigila);
+  /* hay páginas que no pintan nada hasta que llega la primera respuesta (Acta y las pantallas anteriores): en vez de una hoja en blanco, la espera */
+  function vacia(e) { return !D.body.innerText.replace(e ? e.textContent : '', '').trim() && !D.querySelector('#eco-cortina,#ent,#eco-fallo,body>iframe,body>canvas'); }
+  function enBlanco() {
+    if (!D.body || !vacia()) return;
+    var e = D.createElement('div'), v = 0; e.id = 'esp-abre'; e.textContent = 'Abriendo…'; D.body.appendChild(e);
+    var t = setInterval(function () { if (++v > 250 || !vacia(e)) { clearInterval(t); e.remove(); } }, 100);
+  }
+  function empieza() { vigila(); setTimeout(enBlanco, 250); }
+  if (D.body && D.readyState !== 'loading') empieza(); else D.addEventListener('DOMContentLoaded', empieza);
 })();
