@@ -133,28 +133,29 @@
      porcentaje y los pasos (Preparando → Subiendo → Guardando → Listo).
      La pantalla no se bloquea: si se cierra la hoja, la subida sigue y se
      ve en una píldora abajo a la derecha. Si se corta, «Reintentar». */
-  var CSS = '.arc-t{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(15,33,64,.1);margin:10px 0;font-family:inherit;color:#0f2140;text-align:left}' +
+  var CSS = '.arc-t{background:#fff;border:1px solid #e1e7ef;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(15,42,87,.05),0 8px 24px rgba(15,42,87,.08);margin:10px 0;font-family:inherit;color:#0f2140;text-align:left}' +
     '.arc-t .h{display:flex;gap:12px;align-items:center}.arc-t .tx{flex:1;min-width:0}' +
-    '.arc-t .tx b{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arc-t .tx small{display:block;color:#5d6a80;font-size:12px;margin-top:1px}' +
-    '.arc-t .ic{width:40px;height:40px;flex:none;position:relative}.arc-t .ic .eco-lg{width:40px!important;height:40px!important;box-shadow:0 0 0 1px #e1e6ee}' +
-    '.arc-t .ic .ok,.arc-t .ic .mal{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900}' +
+    '.arc-t .tx b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arc-t .tx small{display:block;color:#50607a;font-size:13px;margin-top:1px}' +
+    '.arc-t .ic{width:44px;height:44px;flex:none;position:relative}.arc-t .ic .eco-lg{width:44px!important;height:44px!important;box-shadow:0 3px 12px rgba(15,42,87,.14)}' +
+    '.arc-t .ic .ok,.arc-t .ic .mal{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900}' +
     '.arc-t .ic .ok{background:#eaf6e4;color:#2f9e44}.arc-t .ic .mal{background:#fdecea;color:#d64045}' +
     '.arc-t .x{background:none;border:0;color:#5d6a80;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;padding:6px 8px;border-radius:8px}.arc-t .x:hover{background:#f3f5f8}' +
-    '.arc-t .re{background:#14306b;color:#fff;border:0;border-radius:9px;font-family:inherit;font-weight:700;font-size:12.5px;padding:7px 12px;cursor:pointer}' +
-    '.arc-t .bar{height:7px;border-radius:5px;background:#eef1f5;overflow:hidden;margin:11px 0 8px}.arc-t .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f9e44,#8fd46a);border-radius:5px;transition:width .3s ease}' +
-    '.arc-t .bar.ind i{width:35%;animation:arcIda 1.2s ease-in-out infinite}@keyframes arcIda{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}' +
-    '.arc-t .ps{display:flex;gap:6px;flex-wrap:wrap}.arc-t .ps span{font-size:11px;font-weight:800;border-radius:6px;padding:3px 8px;background:#eef1f5;color:#8a96a8}' +
-    '.arc-t .ps span.on{background:#e8f0fa;color:#1b4a86}.arc-t .ps span.ok{background:#eaf6e4;color:#1f7a3a}.arc-t .ps span.mal{background:#fdecea;color:#b3261e}' +
+    '.arc-t .re{background:#14306b;color:#fff;border:0;border-radius:11px;min-height:40px;font-family:inherit;font-weight:600;font-size:14px;padding:9px 16px;cursor:pointer}' +
+    /* el avance: el porcentaje en grande y los pasos, cada uno con su franja. El emblema lo mueve esperas.js, como en toda espera */
+    '.arc-t .pn{flex:none;font-size:21px;font-weight:700;color:#14306b;font-variant-numeric:tabular-nums;white-space:nowrap}.arc-t:not(.con) .pn,.arc-t:is(.listo,.error) .pn{display:none}' +
+    '.arc-t .ps{display:flex;gap:6px;margin-top:14px}.arc-t .ps span{position:relative;flex:1;min-width:0;padding:12px 0 0;font-size:12px;line-height:1.3;color:#5f6e86}' +
+    '.arc-t .ps span::before,.arc-t .ps span.on::after{content:"";position:absolute;left:0;top:0;height:6px;width:100%;border-radius:6px;background:#e3e9f1}.arc-t .ps span.ok::before{background:#00782e}.arc-t .ps span.mal::before{background:#d64045}' +
+    '.arc-t .ps span.on::after{background:linear-gradient(90deg,#0c5395 0 50%,#00782e 50% 78%,#86b62c 78%)}.arc-t:not(.con) .ps span.on::after{background-size:42% 100%;background-repeat:no-repeat;animation:espBa 1.6s cubic-bezier(.6,0,.2,1) infinite}.arc-t.con .ps span.on::after{width:calc(var(--pc)*1%);transition:width .3s ease}' +
+    '.arc-t .ps span.on{color:#0f2a57;font-weight:600}.arc-t .ps span.ok{color:#17652a}.arc-t .ps span.mal{color:#b3261e}' +
     '.arc-t.listo{border-color:#bfe3c4}.arc-t.error{border-color:#f3c3c5}' +
     '#arc-pildora{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147480000;background:#0f2a57;color:#fff;border-radius:30px;padding:7px 14px 7px 7px;display:flex;align-items:center;gap:10px;font:600 12.5px Archivo,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100vw - 28px)}' +
     '#arc-pildora .eco-lg{width:30px!important;height:30px!important}#arc-pildora .ok{width:30px;height:30px;border-radius:50%;background:#2f9e44;display:flex;align-items:center;justify-content:center;font-weight:900}' +
-    '#arc-pildora span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '@media (prefers-reduced-motion:reduce){.arc-t .bar.ind i{animation:none;width:100%}}';
+    '#arc-pildora span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
   function css() { if (document.getElementById('arc-css')) return; var st = document.createElement('style'); st.id = 'arc-css'; st.textContent = CSS; document.head.appendChild(st); }
   function e_(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function emblema(gira) {
-    if (window.ECOCARGA && ECOCARGA.logo) return ECOCARGA.logo(40, { gira: gira, arma: gira });
-    return '<div style="width:40px;height:40px;border-radius:50%;border:3px solid #e1e6ee;border-top-color:#14306b;animation:ecoVuelta 1s linear infinite"></div>';
+    if (window.ECOCARGA && ECOCARGA.logo) return ECOCARGA.logo(40, { gira: gira });
+    return '<i class="spin" style="display:block;width:40px;height:40px"></i>';
   }
   var ACTIVAS = [], tPil = null;
   function pildora() {
@@ -189,30 +190,30 @@
     var pasos = op.pasos || ['Preparando', 'Subiendo', 'Guardando', 'Listo'];
     var T = { nombre: op.nombre || 'archivo', estado: 'trabajando', pc: null, texto: '', el: null, fin: 0, fuera: false };
     var el = document.createElement('div'); el.className = 'arc-t'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-    el.innerHTML = '<div class="h"><div class="ic">' + emblema(true) + '</div><div class="tx"><b>' + e_(T.nombre) + '</b><small>' + e_(op.detalle || '') + '</small></div>' +
+    el.innerHTML = '<div class="h"><div class="ic">' + emblema(true) + '</div><div class="tx"><b>' + e_(T.nombre) + '</b><small>' + e_(op.detalle || '') + '</small></div><div class="pn"></div>' +
       (op.alCancelar ? '<button type="button" class="x">Cancelar</button>' : '') + '</div>' +
-      '<div class="bar"><i></i></div><div class="ps">' + pasos.map(function (p) { return '<span>' + e_(p) + '</span>'; }).join('') + '</div>';
+      '<div class="ps">' + pasos.map(function (p) { return '<span>' + e_(p) + '</span>'; }).join('') + '</div>';
     T.el = el;
     if (host) { if (op.reemplazar) host.innerHTML = ''; host.appendChild(el); }
     var q = function (s) { return el.querySelector(s); };
+    var cifra = function () { if (!q('.pn')) return; var hay = T.pc !== null && T.pc > 0; el.classList.toggle('con', hay); if (hay) { el.style.setProperty('--pc', T.pc); q('.pn').textContent = T.pc + ' %'; } };
     if (op.alCancelar) q('.x').onclick = function () { if (T.estado === 'trabajando') op.alCancelar(); };
     T.paso = function (i, txt) {
       var sp = el.querySelectorAll('.ps span');
       for (var k = 0; k < sp.length; k++) sp[k].className = k < i ? 'ok' : (k === i ? 'on' : '');
       if (txt) sp[i] && (sp[i].textContent = txt);
-      q('.bar').classList.toggle('ind', i !== 1 || !T.pc);
-      if (i === 1) q('.bar i').style.width = (T.pc || 0) + '%';
       T.texto = (sp[i] && sp[i].textContent) || ''; T.pc = i === 1 ? (T.pc || 0) : null;
+      cifra();
     };
     T.avance = function (pc) {
-      T.pc = pc; q('.bar').classList.remove('ind'); q('.bar i').style.width = pc + '%';
-      var sp = el.querySelectorAll('.ps span'); if (sp[1]) sp[1].textContent = (pasos[1] || 'Subiendo') + ' ' + pc + ' %';
+      T.pc = pc;
+      var sp = el.querySelectorAll('.ps span'); if (sp[1]) sp[1].textContent = pasos[1] || 'Subiendo';
+      cifra();
     };
     T.detalle = function (t) { q('.tx small').textContent = t || ''; };
     T.listo = function (t) {
       T.estado = 'listo'; T.fin = Date.now(); T.fuera = !visible(el); T.textoListo = t || '';
       el.classList.add('listo'); q('.ic').innerHTML = '<div class="ok">✓</div>';
-      q('.bar').classList.remove('ind'); q('.bar i').style.width = '100%';
       var sp = el.querySelectorAll('.ps span'); for (var k = 0; k < sp.length; k++) sp[k].className = 'ok';
       if (sp.length) sp[sp.length - 1].textContent = (pasos[pasos.length - 1] || 'Listo') + ' ✓';
       if (t) T.detalle(t);
@@ -221,7 +222,6 @@
     };
     T.error = function (msg, reintentar) {
       T.estado = 'error'; el.classList.add('error'); q('.ic').innerHTML = '<div class="mal">!</div>';
-      q('.bar').classList.remove('ind');
       var sp = el.querySelectorAll('.ps span'); for (var k = 0; k < sp.length; k++) if (sp[k].className === 'on') sp[k].className = 'mal';
       T.detalle(msg || 'No se pudo subir.');
       var x = q('.x'); if (x) x.remove();
@@ -252,7 +252,7 @@
         if (cancelada) throw Object.assign(new Error('cancelada'), { cancelada: true });
         if (p && p.meta && p.antes && p.meta.tamano < p.antes) T.detalle(kb(p.antes) + ' → ' + kb(p.meta.tamano));
         T.paso(1);
-        if (op.base64) { T.paso(1); var sp = T.el.querySelectorAll('.ps span'); if (sp[1]) sp[1].textContent = 'Subiendo'; T.el.querySelector('.bar').classList.add('ind');
+        if (op.base64) { T.paso(1); var sp = T.el.querySelectorAll('.ps span'); if (sp[1]) sp[1].textContent = 'Subiendo';
           return Promise.resolve(op.registrar(p)); }
         return Promise.resolve(op.pedir(p.meta)).then(function (r) {
           if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo preparar la subida.');
@@ -293,7 +293,7 @@
         return Promise.resolve(op.pedir(p.meta)).then(function (r) {
           if (!r || !r.ok) throw new Error((r && r.error) || 'No se pudo preparar la subida.');
           if (!r.subida) throw new Error(r.almacenError || 'El espacio de archivos no respondió. Intente en un rato.');
-          return subir(r.subida, p, T.avance, ctrl).then(function () { id = r.archivoId; T.paso(2, 'Subido · falta Guardar'); T.el.querySelector('.bar').classList.remove('ind'); T.el.querySelector('.bar i').style.width = '100%'; return r.archivoId; });
+          return subir(r.subida, p, T.avance, ctrl).then(function () { id = r.archivoId; T.paso(2, 'Subido · falta Guardar'); return r.archivoId; });
         });
       });
       prom.catch(function (e) {
@@ -319,5 +319,13 @@
     };
   }
 
-  window.ARCH = { preparar: preparar, subir: subir, kb: kb, MAX: MAX, acepta: '.pdf,application/pdf,image/*', tarjeta: tarjeta, flujo: flujo, anticipar: anticipar };
+  /* 3.226 · las pantallas que suben con su propio texto (Cobros, Inventario, Calidad, Seguridad, Planta, sólidos) enseñan además la tarjeta de abajo */
+  function subirVisto(url, p, alAvanzar, ctrl) {
+    var E = window.ECOESPERAS, t = E && url && !(p && p.callado) ? E.archivo((p && p.meta && p.meta.nombre) || (/^image/.test((p && p.meta && p.meta.mime) || '') ? 'la foto' : 'el archivo')) : null;
+    var s = subir(url, p, function (pc) { if (t) t.avance(pc); if (alAvanzar) alAvanzar(pc); }, ctrl);
+    if (t) s.then(t.fin, t.fin);
+    return s;
+  }
+
+  window.ARCH = { preparar: preparar, subir: subirVisto, kb: kb, MAX: MAX, acepta: '.pdf,application/pdf,image/*', tarjeta: tarjeta, flujo: flujo, anticipar: anticipar };
 })();

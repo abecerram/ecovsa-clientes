@@ -60,32 +60,5 @@
       '<div class="dm-res"><span class="ok">' + esc(o.franja || 'Empresa registrada ante el Ministerio de Salud · ' + e.resolucion) + '</span>' +
       (o.codigo ? '<span>' + esc(o.codigo) + '</span>' : '') + '</div>';
   }
-  /* api 3.5.2 · mientras se abre el documento: el emblema que se arma en
-     lugar del «Cargando…» suelto (lo dibuja cargador.js). */
-  var yoDoc = document.currentScript, RAIZ = yoDoc && yoDoc.src ? yoDoc.src.replace(/[^\/]*$/, '') : '';
-  function esperaDoc() {
-    if (!window.ECOCARGA || !document.body) return;
-    var l = document.querySelectorAll('.aviso,.estado,#app>div,#cont>div,body>div');
-    for (var i = 0; i < l.length; i++) {
-      var el = l[i], t = String(el.textContent || '').trim();
-      if (el.getAttribute('data-eco') || t.length > 90 || !/^(Cargando|Abriendo)\b/i.test(t)) continue;
-      el.setAttribute('data-eco', '1');
-      var g = el.querySelector('.gira,.spin'); if (g) g.parentNode.removeChild(g);
-      el.insertAdjacentHTML('afterbegin', '<div class="doc-esp">' + ECOCARGA.logo(68, { arma: true }) + '</div>');
-      (function (x) { setTimeout(function () { var lg = x.querySelector('.doc-esp .eco-lg'); if (lg) { lg.classList.remove('arma'); lg.classList.add('gira'); } }, 1750); })(el);
-    }
-  }
-  function arrancarEspera() {
-    if (!document.getElementById('doc-esp-css')) {
-      var st = document.createElement('style'); st.id = 'doc-esp-css';
-      st.textContent = '.doc-esp{display:flex;justify-content:center;margin:4px 0 14px}.doc-esp .eco-lg{box-shadow:0 0 0 1px #e1e6ee,0 8px 24px rgba(15,33,64,.1)}@media print{.doc-esp{display:none}}';
-      document.head.appendChild(st);
-    }
-    if (window.ECOCARGA) { esperaDoc(); return; }
-    var sc = document.createElement('script'); sc.src = RAIZ + 'cargador.js'; sc.setAttribute('data-solo', '');
-    sc.onload = esperaDoc; document.head.appendChild(sc);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancarEspera); else arrancarEspera();
-
   window.DOCE = { membrete: membrete, ic: ic, fecha: fecha, iso: iso, esc: esc, empresa: emp };
 })();
