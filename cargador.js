@@ -56,6 +56,7 @@
       'transition:width .5s ease,opacity .3s ease;opacity:0;pointer-events:none}' +
     'html.eco-ocupado .tm-marca .tm-fl{animation:ecoMedia 1.6s cubic-bezier(.6,0,.2,1) infinite!important}' +
     '@keyframes ecoMedia{82%,to{transform:rotate(180deg)}}' +
+    '@media print{#eco-linea{display:none!important}}' +
     '@media (prefers-reduced-motion:reduce){.eco-lg.arma img,.eco-lg.gira .fl,html.eco-ocupado .tm-marca .tm-fl{animation:none!important}}';
   var st = document.createElement('style'); st.id = 'eco-cargador-css'; st.textContent = css;
   (document.head || document.documentElement).appendChild(st);
@@ -141,7 +142,7 @@
     /* la cortina de entrada se levanta sola cuando no queda nada pendiente
        (o cuando ya se pintó la copia guardada) */
     if (!MANUAL && C && C.parentNode && vistoAlgo && (n === 0 || d.estado === 'copia')) listo();
-    if (n > 0 && pend === 0) {
+    if (n > pend && !lineaVisible) {   /* también si ya había un refresco de fondo en camino */
       /* solo si lo pidió alguien: los refrescos de fondo no mueven nada */
       if (Date.now() - tocado < 1500) { clearTimeout(tOcupado); tOcupado = setTimeout(ocupado, 250); }
     }
