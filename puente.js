@@ -516,7 +516,7 @@
     }
     function pin() { var v = lsGet('ecovsa_pin'); if (!v) return ''; try { return JSON.parse(v); } catch (e) { return v; } }
     function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-    var LLAVE = '<svg viewBox="0 0 24 24" style="width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3.5-3.5 8-8"/><path d="M14.7 6.3 13 4.6a4 4 0 0 0-5.4 5.4L3 14.6 6.4 18l4.6-4.6"/></svg>';
+    var EMBLEMA = '<img src="ecovsa-emblema.png" alt="" style="display:block;width:56px;height:56px;margin:0 auto 14px">';   /* el mismo emblema de los demás avisos */
     var FUENTE = "font-family:Archivo,system-ui,-apple-system,'Segoe UI',sans-serif;";
     var tapaEl = null, pastEl = null, abiertaYa = false;
 
@@ -538,7 +538,7 @@
       if (msj.toLowerCase().indexOf(pre) === 0) msj = msj.slice(pre.length).replace(/^[\s.:,;-]+/, '');   // no repetir el título
       var cola = lsJSON('pnt:cola', []).length;
       tapaEl.innerHTML = '<div style="background:#fff;color:#0f2140;border-radius:16px;max-width:420px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
-        '<div style="width:62px;height:62px;border-radius:50%;background:#fff6dc;color:#8a6300;display:grid;place-items:center;margin:0 auto 14px">' + LLAVE + '</div>' +
+        EMBLEMA +
         '<div style="font-size:19px;font-weight:800;line-height:1.25">' + e(titulo) + ' está en mantenimiento</div>' +
         (msj ? '<div style="font-size:14px;color:#3d4a60;margin-top:8px;line-height:1.45">' + e(msj) + '</div>' : '') +
         (info.regreso ? '<div style="font-size:14px;font-weight:700;color:#14306b;margin-top:10px">Vuelve: ' + e(info.regreso) + '</div>' : '') +
@@ -551,10 +551,10 @@
     function abierta(titulo) {
       if (!tapaEl || abiertaYa) return;
       abiertaYa = true;
-      tapaEl.innerHTML = '<div style="background:#fff;color:#0f2140;border-radius:16px;max-width:420px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
+      tapaEl.innerHTML = '<div style="background:#fff;color:#0f2140;border-radius:16px;max-width:420px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">' + EMBLEMA +
         '<div style="font-size:19px;font-weight:800">' + e(titulo || 'El módulo') + ' ya está disponible</div>' +
         '<div style="font-size:14px;color:#3d4a60;margin-top:8px">Vuelve a cargar la pantalla para seguir.</div>' +
-        '<button type="button" data-a="cargar" style="margin-top:18px;border:0;border-radius:10px;background:#2f9e44;color:#fff;font:700 14px Archivo,system-ui,sans-serif;padding:11px 18px;cursor:pointer">Volver a cargar</button></div>';
+        '<button type="button" data-a="cargar" style="margin-top:18px;border:0;border-radius:10px;background:#14306b;color:#fff;font:700 14px Archivo,system-ui,sans-serif;padding:11px 18px;cursor:pointer">Volver a cargar</button></div>';
     }
     function pastilla(r) {
       if (!document.body) return;
