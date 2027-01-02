@@ -161,12 +161,15 @@
     var L = pendientes(vis); if (!L.length) return '';
     return '<section class="cd"><h2>Necesita su atención</h2><ul class="at">' + L.slice(0, 4).map(function (x) { return '<li>' + ICO(x[1], 'am') + '<span><b>' + x[2] + '</b><small>' + x[3] + '</small></span>' + x[4] + '</li>'; }).join('') + '</ul>' + (L.length > 4 ? BT('Ver las ' + L.length, "CZ.solo('atencion',1)", 'an') : '') + '</section>';
   }
+  /* 3.248 · de qué sede es un certificado de servicio: por su ficha; el nombre escrito en el papel puede ser el de antes */
+  function cubre(c, s) { return c.clientes && c.clientes.length ? c.clientes.map(String).indexOf(id(s)) >= 0 : c.tipo === 'cuenta' || c.establecimiento === s.nombre; }
+  function servDe(s) { return (S.servicio || []).find(function (c) { return c.tipo !== 'cuenta' && cubre(c, s); }) || (S.servicio || []).find(function (c) { return c.tipo === 'cuenta' && cubre(c, s); }); }
   function certs() {
     var L = [], SS = corp() && E.sc ? SD() : S.sedes, N = {}; SS.forEach(function (s) { N[s.nombre] = 1; });
     (S.servicio || []).forEach(function (c, i) {
-      var s = S.sedes.find(function (x) { return x.nombre === c.establecimiento; }) || S.sedes[0] || {}, cta = c.tipo === 'cuenta', res = Math.round((dt(c.vence) - dt(S.hoy)) / 864e5), ve = res < 0;
-      if (!cta && corp() && E.sc && !N[c.establecimiento]) return;
-      var es = suc() && cta ? (S.sedes[0] || {}).nombre || c.establecimiento : cta ? S.yo.razonSocial || c.establecimiento : c.establecimiento;
+      var cta = c.tipo === 'cuenta', su = cta ? null : S.sedes.find(function (x) { return cubre(c, x); }), s = su || S.sedes[0] || {}, res = Math.round((dt(c.vence) - dt(S.hoy)) / 864e5), ve = res < 0;
+      if (!cta && corp() && E.sc && !(su && N[su.nombre])) return;
+      var es = suc() && cta ? (S.sedes[0] || {}).nombre || c.establecimiento : cta ? S.yo.razonSocial || c.establecimiento : su ? su.nombre : c.establecimiento;
       L.push({ id: 's' + i, n: 'Certificado de servicio', b: (ve ? 'Venció el ' : 'Vigente hasta el ') + f(c.vence), k: 'Certificado', g: 'Certificado de servicio', s: esc(es), r: [['Número', 'N.° ' + esc(c.numero || c.folio)]].concat(s.inicio && (!cta || suc()) ? [['Desde', f(s.inicio)]] : [], [['Vigente hasta', f(c.vence)]], !ve ? [['Le quedan', pl(res, 'día', 'días')]] : [], corp() && cta ? [['Cubre', pl(S.sedes.length, 'sede', 'sedes')]] : []), x: (suc() && cta ? 'Incluida en el certificado de ' + esc(S.yo.razonSocial || '') + '. ' : '') + 'Recolección, transporte y disposición final de desechos peligrosos.', f: 'Resumen de su certificado', z: ve ? 'Vencido' : 'Vigente', ve: ve, url: c.url, serv: 1, bs: LI('Ver y descargar', c.url, 'p', 'ojo') + BT('Para el inspector', 'CZ.inspector()', '', 'cel') });
     });
     (S.certificados || []).filter(function (c) { return !(corp() && E.sc) || N[c.sede]; }).forEach(function (c, i) {
@@ -299,7 +302,7 @@
   /* los certificados de servicio de todas las sedes de la persona, cada uno en pequeño: uno por sede, o uno solo si es de la cuenta. Si a una sede le falta, se dice cuál */
   function servNuevo() {
     var S0 = S, F = w.P53 && P53.adm() ? P53.full() : S, L; S = F; try { L = certs().filter(function (c) { return c.serv; }); } finally { S = S0; }
-    var cta = (F.servicio || []).some(function (c) { return c.tipo === 'cuenta'; }), fal = !L.length || cta || corp() ? [] : F.sedes.filter(function (s) { return !F.servicio.some(function (c) { return c.establecimiento === s.nombre; }); });
+    var fal = !L.length || corp() ? [] : F.sedes.filter(function (s) { return !F.servicio.some(function (c) { return cubre(c, s); }); });
     if (!L.length) return porEmitir();
     return '<div class="cms">' + L.map(function (c, i) { return '<section class="cd cmt">' + (i < 4 && c.url ? mini(c) : '') + '<div><b>Certificado de servicio</b><p>' + c.s + '</p><p>' + c.b + '</p><div class="bs">' + LI('Ver y descargar', c.url, 'p', 'ojo') + '</div></div></section>'; }).join('') + fal.map(function (s) { return '<section class="cd cmt"><div class="cmi no">' + I('doc', 34) + '</div><div><b>Certificado de servicio</b><p>' + esc(s.nombre) + '</p><p>Está por emitirse. Le avisamos cuando esté disponible.</p><div class="bs">' + BT('Consultar a ECOVSA', "saAbrir('docs','cert')", 'mi') + '</div></div></section>'; }).join('') + '</div>';
   }
@@ -329,7 +332,7 @@
   function formas() {
     var g = S.pagos; if (nivel() !== 'micro' || !g) return ''; var hay = abiertas().length;
     var L = [['baj', 'ACH o depósito', 'Transfiera y suba su comprobante', 'comprobante()', 1]].concat(g.efectivo ? [['efe', 'Efectivo', S.cobroEfectivo ? 'Ya pidió que pasemos a cobrar' : 'Pasamos por su local a cobrar', S.cobroEfectivo ? '' : 'Efectivo.abre()', 1]] : [], [['cel', 'Yappy', 'Pague desde su celular', S.yappy && w.Yap ? 'Yap.abre()' : '', S.yappy && w.Yap], ['pag', 'Tarjeta de crédito', 'Pague con su tarjeta', '', 0]]);
-    return '<section class="cd" style="margin-top:20px"><h2>Formas de pago</h2><div class="fps">' + L.map(function (x) { var t = x[4] && hay && x[3], c = '<i class="ico ' + (x[4] ? 'me' : '') + '">' + I(x[0]) + '</i><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span>' + (x[4] ? (t ? I('de', 18) : '') : ES('Próximamente', 'i')); return t ? '<button type="button" class="fp" onclick="' + x[3] + '">' + c + '</button>' : '<div class="fp' + (x[4] ? '' : ' no') + '">' + c + '</div>'; }).join('') + '</div></section>';
+    return '<section class="cd" style="margin-top:20px"><h2>Formas de pago</h2>' + (hay ? '' : '<p class="mu">No tiene facturas por pagar. Cuando tenga una, podrá pagarla desde aquí.</p>') + '<div class="fps">' + L.map(function (x) { var t = x[4] && hay && x[3], c = '<i class="ico ' + (x[4] ? 'me' : '') + '">' + I(x[0]) + '</i><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span>' + (x[4] ? (t ? I('de', 18) : '') : ES('Próximamente', 'i')); return t ? '<button type="button" class="fp" onclick="' + x[3] + '">' + c + '</button>' : '<div class="fp' + (x[4] && hay ? '' : ' no') + '">' + c + '</div>'; }).join('') + '</div></section>';
   }
   function facL() { return (S.facturas || []).slice().sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)) || (b.saldo > .009) - (a.saldo > .009); }); }
   function pagos() {
@@ -503,7 +506,7 @@
   function quien() { return '<div class="hd" style="justify-content:flex-start;flex-wrap:nowrap"><i class="cara gd">' + esc(ini(S.yo.nombre)) + '</i><div><h2>' + esc(S.yo.nombre) + '</h2><p class="mu">' + esc(rol() || cuenta()) + '</p></div></div>'; }
   function cerrarBtn() { return '<div class="pi">' + BT('Cerrar', 'cerrarModal()') + '</div>'; }
   function inspector(i) {
-    var L = S.sedes, s = sede(i) || SD()[0] || {}, c = (S.servicio || []).find(function (x) { return x.establecimiento === s.nombre; }) || (S.servicio || []).find(function (x) { return x.tipo === 'cuenta'; }), ok = c && c.vence >= S.hoy, r = S.recibos.find(function (x) { return x.sede === s.nombre; }), t = (S.certificados || []).find(function (x) { return x.sede === s.nombre && !x.cerrado; });
+    var L = S.sedes, s = sede(i) || SD()[0] || {}, c = servDe(s), ok = c && c.vence >= S.hoy, r = S.recibos.find(function (x) { return x.sede === s.nombre; }), t = (S.certificados || []).find(function (x) { return x.sede === s.nombre && !x.cerrado; });
     if (w.usoMarca) usoMarca('certificados');
     ven((L.length > 1 ? '<label for="z-in">Sede<select id="z-in" onchange="CZ.inspector(this.value)">' + L.map(function (x) { return '<option value="' + esc(id(x)) + '"' + (x === s ? ' selected' : '') + '>' + esc(x.nombre) + '</option>'; }).join('') + '</select></label>' : '') + '<div class="ins">' + EMB('arma') + '<h2>' + esc(s.nombre || '') + '</h2><p class="mu">Cliente de ECOVSA</p>' + (s.estado === 'activo' ? '<p class="vig">' + I('ok', 20) + 'Servicio ' + (ok ? 'vigente' : 'activo') + '</p>' : '<p class="mu">Servicio en pausa</p>') + (ok ? '<p class="mu">Hasta el ' + fl(c.vence) + '</p>' : '') + '</div><ul class="at">' + (c ? '<li>' + ICO('doc', 'me') + '<span><b>Certificado de servicio</b><small>N.° ' + esc(c.numero || c.folio) + '</small></span>' + LI('Abrir', c.url, 'mi') + '</li>' : '<li>' + ICO('doc') + '<span><b>Certificado de servicio</b><small>Por emitirse</small></span></li>') + (t ? '<li>' + ICO('doc', 'me') + '<span><b>Tratamiento y disposición</b><small>Hasta el ' + f(t.hasta) + ', ' + kg(t.kg) + ' kg</small></span>' + LI('Abrir', t.url, 'mi') + '</li>' : '') + (r && r.recibo ? '<li>' + ICO('doc', 'me') + '<span><b>Última recolección</b><small>' + f(r.fecha) + ', ' + kg(r.kg) + ' kg</small></span>' + LI('Abrir', r.url, 'mi') + '</li>' : '') + '</ul><div class="pi">' + BT('Cerrar', 'cerrarModal()') + (instalada() ? '' : BT('Agregar a mi celular', 'cerrarModal();hojaIns()', 'p', 'cel')) + '</div>');
   }

@@ -3073,7 +3073,7 @@ function solo(F,s){
     recibos:(F.recibos||[]).filter(function(r){ return r.sede===s.nombre; }),
     certificados:(F.certificados||[]).filter(function(c){ return !c.sede||c.sede===s.nombre; }),
     pedidos:(F.pedidos||[]).filter(function(p){ return !p.clienteId||String(p.clienteId)===String(s.clienteId); }),
-    servicio:(F.servicio||[]).filter(function(c){ return c.tipo==='cuenta'||!c.establecimiento||c.establecimiento===s.nombre; }),
+    servicio:(F.servicio||[]).filter(function(c){ return c.clientes&&c.clientes.length?c.clientes.map(String).indexOf(String(s.clienteId))>=0:c.tipo==='cuenta'||!c.establecimiento||c.establecimiento===s.nombre; }),
     facturas:(F.facturas||[]).filter(function(f){ return f.sedeId===s.clienteId; }) });
 }
 window.sede53=function(id){ SEL=id||''; try{ localStorage.setItem('ptl_sede53',SEL); }catch(e){} window.scrollTo(0,0); pintar(); };
@@ -3190,7 +3190,7 @@ window.pintar=function(){
 <script src="yappy.js?v=1"></script>
 <script src="facturas-hojas.js?v=3187"></script>
 <script src="pagos-efectivo.js?v=3204"></script>
-<script src="portal-cielo.js?v=6"></script>
+<script src="portal-cielo.js?v=7"></script>
 <script src="portal-mejoras.js?v=1"></script>
 </body>
 </html>
